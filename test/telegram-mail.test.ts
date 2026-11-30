@@ -155,7 +155,7 @@ describe("Telegram mail", () => {
     const args = { fixture: "exact" };
     const pay = vi.fn(async () => ({ ok: true, content: "Fixture paid" }));
     const router = {
-      resolveTier: () => ({ provider: { id: "local-fixture" } }),
+      resolveTier: () => ({ provider: { id: "local-fixture" }, model: config.models.triage }),
       chat: async (_tier: string, request: { messages: { role: string; content: string }[] }) => {
         const last = request.messages.at(-1);
         const usage = { inputTokens: 0, outputTokens: 0, cachedInputTokens: 0 };

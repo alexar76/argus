@@ -1,4 +1,4 @@
-import type { Logger, MemoryStore, MeterSnapshot, Message, Tool, ToolCall, ToolSource, VerificationOutcome } from "../types.js";
+import type { Logger, MemoryStore, MeterSnapshot, Message, Pricing, Tool, ToolCall, ToolSource, VerificationOutcome } from "../types.js";
 import type { ArgusConfig } from "../config.js";
 import type { ProviderRouter } from "../providers/router.js";
 import { Budget, BudgetExceededError } from "./budget.js";
@@ -280,11 +280,13 @@ export class Agent {
     const approve = opts?.approve ?? this.deps.approve ?? (async () => false);
     const signal = opts?.signal;
     const budget = new Budget(config.budget);
-    const corePricing = config.models.core.pricing;
     const policy = config.warden;
     let coreProvider: string | undefined;
+    let modelPricing: Pricing | undefined;
     try {
-      coreProvider = router.resolveTier("core").provider.id;
+      const { provider, model } = router.resolveTier("core");
+      coreProvider = provider.id;
+      modelPricing = model.pricing;
     } catch {
       /* no provider resolved */
     }
@@ -359,7 +361,7 @@ export class Agent {
           cachePrefix: true,
           signal,
         });
-        budget.record(res.usage, corePricing);
+        budget.record(res.usage, modelPricing);
         if (modelRemote) audit.egress += 1; // off-box network egress to the model provider
         log.debug(budget.format());
 
