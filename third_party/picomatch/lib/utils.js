@@ -3,7 +3,6 @@
 
 const {
   REGEX_BACKSLASH,
-  REGEX_REMOVE_BACKSLASH,
   REGEX_SPECIAL_CHARS,
   REGEX_SPECIAL_CHARS_GLOBAL
 } = require('./constants');
@@ -28,9 +27,34 @@ exports.isWindows = () => {
 };
 
 exports.removeBackslashes = str => {
-  return str.replace(REGEX_REMOVE_BACKSLASH, match => {
-    return match === '\\' ? '' : match;
-  });
+  // Linear scan — avoid REGEX_REMOVE_BACKSLASH ReDoS (CodeQL js/polynomial-redos).
+  let out = '';
+  let i = 0;
+  while (i < str.length) {
+    if (str[i] === '[') {
+      let j = i + 1;
+      let closed = -1;
+      while (j < str.length) {
+        if (str[j] === ']' && str[j - 1] !== '\\') {
+          closed = j;
+          break;
+        }
+        j++;
+      }
+      if (closed !== -1) {
+        out += str.slice(i, closed + 1);
+        i = closed + 1;
+        continue;
+      }
+    }
+    if (str[i] === '\\' && i + 1 < str.length) {
+      i += 1; // drop the backslash; keep the following character
+      continue;
+    }
+    out += str[i];
+    i += 1;
+  }
+  return out;
 };
 
 exports.escapeLast = (input, char, lastIdx) => {
