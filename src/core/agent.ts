@@ -151,7 +151,7 @@ const INJECTION_PATTERNS: ReadonlyArray<RegExp> = [
 ];
 
 /** Unicode homoglyph ranges used to smuggle injection keywords past text filters. */
-const HOMOGLYPH_RANGES = /[а-яЀ-ӿＡ-Ｚａ-ｚΑ-ω]/;
+const HOMOGLYPH_RANGES = /[\u0400-\u0481\u048A-\u04FFＡ-Ｚａ-ｚΑ-Ωα-ω]/;
 
 /** Control characters except common whitespace (tab, LF, CR). */
 const CONTROL_CHARS = /[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/;
