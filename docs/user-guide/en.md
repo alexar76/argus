@@ -119,7 +119,7 @@ Keystore vault (encrypted) is recommended. Crypto stays **OFF** unless you enabl
 ### Step D — Telegram (optional)
 
 - Bot token from [@BotFather](https://t.me/BotFather)
-- Owner user ID (blank = first `/start` claims the bot)
+- Owner user ID (set this on the host for a new bot)
 
 ### Step E — HTTP token (optional)
 

@@ -119,7 +119,7 @@ Keystore vault (cifrado) recomendado. Crypto permanece **OFF** salvo que lo habi
 ### Paso D — Telegram (opcional)
 
 - Bot token de [@BotFather](https://t.me/BotFather)
-- Owner user ID (vacío = el primer `/start` reclama el bot)
+- Owner user ID (configúralo en el host para un bot nuevo)
 
 ### Paso E — HTTP token (opcional)
 

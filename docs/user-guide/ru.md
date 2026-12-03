@@ -119,7 +119,7 @@ Keystore vault (зашифрованный) рекомендуется. Crypto �
 ### Шаг D — Telegram (опционально)
 
 - Bot token от [@BotFather](https://t.me/BotFather)
-- Owner user ID (пусто = первый `/start` закрепляет бота)
+- Owner user ID (для нового бота задайте на хосте)
 
 ### Шаг E — HTTP token (опционально)
 

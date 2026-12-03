@@ -260,7 +260,7 @@ Wrapped, рейтинговые карточки как в играх:
 | Канал | Запуск | Аутентификация |
 |---|---|---|
 | CLI | `argus ask` / `argus chat` | локально (интерактивное одобрение) |
-| Telegram | `argus telegram` | привязка к владельцу (первый `/start` забирает право) |
+| Telegram | `argus telegram` | ID владельца задаётся на хосте |
 | HTTP API | `argus serve` | `/health` открыт · `POST /ask` Bearer `ARGUS_HTTP_TOKEN` |
 | MCP-server | `argus mcp` | локальный stdio — выставляет `argus_ask`/`argus_status` другим агентам/IDE |
 

@@ -171,7 +171,7 @@ async function configureTelegram(
   if (tg) env.set("ARGUS_TELEGRAM_TOKEN", tg);
   if (env.get("ARGUS_TELEGRAM_TOKEN")) {
     const owner = await ask(
-      "Your Telegram user id (numeric — blank = first /start claims the bot)",
+      "Your Telegram user id (numeric — required for a new bot)",
       env.get("ARGUS_TELEGRAM_OWNER_ID") ?? "",
     );
     if (owner) env.set("ARGUS_TELEGRAM_OWNER_ID", owner);

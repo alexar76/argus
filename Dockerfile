@@ -28,6 +28,9 @@ RUN npm run build
 
 # ---- Stage 2: runtime (lean production image) ----------------------------------------------
 FROM node:22.23.4-slim AS runtime
+RUN apt-get update && apt-get install -y --no-install-recommends --only-upgrade \
+    libpam-modules libpam-modules-bin libpam-runtime libpam0g libzstd1 zlib1g \
+    && npm install --global --ignore-scripts --no-audit --no-fund npm@12.2.3
 WORKDIR /app
 ENV NODE_ENV=production
 

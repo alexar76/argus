@@ -42,6 +42,19 @@ function setup(purchase?: TelegramBotOptions["purchase"], options?: Pick<Telegra
 }
 
 describe("private Telegram purchase", () => {
+  it("requires a host-bound owner for new bots and keeps ordinary tasks in a private chat", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "argus-no-owner-"));
+    try {
+      const unbound = setup(undefined, {stateDir: dir});
+      await unbound.message("/start");
+      await unbound.message("hello");
+      expect(unbound.run).not.toHaveBeenCalled();
+      const bound = setup(undefined, {stateDir: dir, ownerId: OWNER});
+      await bound.message("hello", {chat: GROUP});
+      expect(bound.run).not.toHaveBeenCalled();
+    } finally { rmSync(dir, {recursive: true, force: true}); }
+  });
+
   it("accepts the owner's exact private replies and approval once, then uploads the ZIP only to that owner", async () => {
     const checkout = vi.fn();
     const { api, run, message, callback, prompts } = setup(async (channel) => {

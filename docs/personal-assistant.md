@@ -26,6 +26,10 @@ This adapter has a small HTTPS JSON contract. The partner should use an account 
 
 Run the local booking test with `npm test -- test/travel-booking.test.ts` from the `argus` directory. It uses a test booking partner and test inbox transport, with ARGUS's actual encrypted mailbox settings and code-selection logic. The fixture confirms one table for two at zero cost and returns the same booking when the request is repeated.
 
+## Search the web with METIS
+
+Set `ARGUS_METIS_SEARCH_URL` to the private METIS search service's `/search` endpoint on your trusted service network. The live ARGUS registers `web_search` for Telegram and personal HTTP clients without enabling a wallet. The standalone public demo accepts `/search`, “Find …” or “Найди …” and displays source links. Query text is sent to the configured provider.
+
 ## Optional paid tools
 
 Use a dedicated Base USDC wallet for these tools. Set `ARGUS_EXTERNAL_X402_WALLET_KEY` through the host's secret manager, and enable public crypto with `ARGUS_CRYPTO_ENABLED=1`. The tools run only in live mode and require a fresh approval of the displayed arguments. The client sends one signed request to the original HTTPS endpoint and reports the settlement transaction supplied by the provider. Check that transaction before retrying an ambiguous result.

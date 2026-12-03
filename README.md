@@ -380,7 +380,7 @@ Full matrix + design: **[docs/channels.md](docs/channels.md)**.
 | Channel | Run | Auth |
 |---|---|---|
 | CLI | `argus ask` / `argus chat` | local (interactive approval) |
-| Telegram | `argus telegram` | owner-locked (first `/start` claims) |
+| Telegram | `argus telegram` | owner ID configured on host |
 | HTTP API | `argus serve` | `/health` open · `POST /ask` Bearer `ARGUS_HTTP_TOKEN` |
 | MCP-server | `argus mcp` | local stdio — exposes `argus_ask` / `argus_status` / `argus_capabilities` |
 

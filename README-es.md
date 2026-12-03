@@ -245,7 +245,7 @@ autenticación natural para él. Matriz completa + diseño:
 | Canal | Ejecutar | Auth |
 |---|---|---|
 | CLI | `argus ask` / `argus chat` | local (aprobación interactiva) |
-| Telegram | `argus telegram` | bloqueado al dueño (el primer `/start` lo reclama) |
+| Telegram | `argus telegram` | ID del dueño configurado en el host |
 | HTTP API | `argus serve` | `/health` abierto · `POST /ask` Bearer `ARGUS_HTTP_TOKEN` |
 | Servidor MCP | `argus mcp` | stdio local — expone `argus_ask`/`argus_status` a otros agentes/IDEs |
 

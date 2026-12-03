@@ -1,13 +1,13 @@
 import { fetchNoRedirect } from "../credential-fetch.js";
 import { randomBytes } from "node:crypto";
-import { writeFileSync, readFileSync, existsSync, mkdirSync } from "node:fs";
-import { join, dirname } from "node:path";
+import { readFileSync, existsSync } from "node:fs";
+import { join } from "node:path";
 import type { Logger, MeterSnapshot } from "../types.js";
 import type { Agent, ApprovalRequest, ChatTurn } from "../core/agent.js";
 import { MAX_EXACT_APPROVAL_LENGTH, renderApprovalArgs, requiresExactApproval } from "../core/approval-preview.js";
 import type { ArenaStats } from "../arena/arena.js";
 import { renderAsciiCard } from "../arena/card.js";
-import { retryOwnerNotes, setOwnerSink, type OwnerNote } from "../channels/owner-notify.js";
+import { setOwnerSink, type OwnerNote } from "../channels/owner-notify.js";
 import { MailService } from "../mail/index.js";
 import type { ProviderRouter } from "../providers/router.js";
 import { isMailCommand, TelegramMail, type MailKeyboard } from "./mail.js";
@@ -18,7 +18,7 @@ export interface TelegramBotOptions {
   agent: Agent;
   stateDir: string;
   log: Logger;
-  /** If set, ONLY this Telegram user id may command the bot. Overrides TOFU. */
+  /** Host-configured owner ID takes precedence over a previously stored binding. */
   ownerId?: number;
   /** Agent Arena — enables the /flex command. */
   arena?: { stats(): Promise<ArenaStats> };
@@ -41,11 +41,7 @@ const MAX_CHAT_TURNS = 8;
 /**
  * Telegram interface with OWNER-GATING BAKED IN.
  *
- * Only the owner may command the bot. The owner is bound trust-on-first-use:
- * the first user to /start claims the bot (mirrors the ecosystem's Hermes lock),
- * persisted to disk. Every other user is rejected. An explicit
- * ARGUS_TELEGRAM_OWNER_ID overrides TOFU. Sensitive tools trigger an in-chat
- * approval the owner must confirm with /yes before the tool runs.
+ * Use the configured owner ID, or a previously stored local owner binding.
  */
 export class TelegramBot {
   private offset = 0;
@@ -94,10 +90,8 @@ export class TelegramBot {
 
   async run(): Promise<void> {
     const me = await this.api("getMe", {});
-    this.o.log.info(`telegram @${me.username} online; owner=${this.ownerId ?? "(unclaimed — first /start wins)"}`);
-    if (this.ownerId == null) {
-      this.o.log.warn("⚠ Telegram owner is UNSET — the FIRST user to /start claims this bot. For any shared/public deployment set ARGUS_TELEGRAM_OWNER_ID to your own id.");
-    }
+    this.o.log.info(`telegram @${me.username} online; owner=${this.ownerId ?? "(unset)"}`);
+    if (this.ownerId == null) this.o.log.warn("Set ARGUS_TELEGRAM_OWNER_ID on the host to enable personal tasks.");
     // Tools reach the owner here directly, around the model (an eSIM's QR and activation code).
     setOwnerSink((note) => this.toOwner(note));
     while (!this.stopped) {
@@ -139,16 +133,7 @@ export class TelegramBot {
 
     // ── Owner gating (baked in) ──────────────────────────────────────────────
     if (this.ownerId == null) {
-      if (privateChat && /^\/?start$/i.test(text)) {
-        this.ownerId = uid;
-        this.verifiedOwnerChat = chatId;
-        this.saveOwner(uid);
-        this.o.log.info(`owner claimed: ${uid} (@${msg.from?.username ?? "?"})`);
-        await this.send(chatId, `🛡️ ARGUS is now locked to you (id ${uid}). All other Telegram users are rejected.\nSend a task, or open /mail.`);
-        retryOwnerNotes();
-      } else {
-        await this.send(chatId, "Send /start in a private chat to claim this ARGUS bot (first user only).");
-      }
+      if (privateChat) await this.send(chatId, "The host operator must configure ARGUS_TELEGRAM_OWNER_ID before using this bot.");
       return;
     }
     if (uid !== this.ownerId) {
@@ -200,6 +185,7 @@ export class TelegramBot {
       if (!privateChat) return void (await this.send(chatId, "Open the private ARGUS chat to use mail."));
       return this.mail.command(text, (message, keyboard) => this.sendText(chatId, message, { keyboard, disableLinkPreview: true }));
     }
+    if (!privateChat) return void (await this.send(chatId, "Open the private ARGUS chat for personal tasks."));
     if (/^\/flex$/i.test(text)) {
       if (!this.o.arena) return void (await this.send(chatId, "Arena not available."));
       const s = await this.o.arena.stats();
@@ -390,14 +376,7 @@ export class TelegramBot {
     return null;
   }
 
-  private saveOwner(id: number): void {
-    try {
-      mkdirSync(dirname(this.ownerFile), { recursive: true });
-      writeFileSync(this.ownerFile, JSON.stringify({ ownerId: id, claimedAt: new Date().toISOString() }));
-    } catch (err) {
-      this.o.log.warn(`could not persist owner: ${(err as Error).message}`);
-    }
-  }
+
 }
 
 function fmtMeter(m: MeterSnapshot): string {

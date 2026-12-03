@@ -31,7 +31,7 @@ export async function cmdDoctor(config: ArgusConfig, path?: string): Promise<num
       ? `ON · mandate ${rt.mandate()!.digest.slice(0, 19)}… (owner pays, owner's limits) · hub ${config.economy.hubUrl}`
       : rt.economyEnabled ? `ON · wallet ${w?.short} · hub ${config.economy.hubUrl}` : "OFF (autonomous — no ARGUS_WALLET_KEY or ARGUS_MANDATE_FILE)"}`,
     `  keystore:   ${keystoreLabel(config.stateDir)}`,
-    `  telegram:   ${process.env.ARGUS_TELEGRAM_TOKEN ? `token set · owner ${process.env.ARGUS_TELEGRAM_OWNER_ID ?? config.telegram.ownerId ?? "(TOFU: first /start)"}` : "off (no ARGUS_TELEGRAM_TOKEN)"}`,
+    `  telegram:   ${process.env.ARGUS_TELEGRAM_TOKEN ? `token set · owner ${process.env.ARGUS_TELEGRAM_OWNER_ID ?? config.telegram.ownerId ?? "(set an owner ID for new bots)"}` : "off (no ARGUS_TELEGRAM_TOKEN)"}`,
     `  http:       ${config.http.enabled ? `:${config.http.port} · /ask ${process.env.ARGUS_HTTP_TOKEN ? "token-gated" : "disabled"}` : "off"}`,
     `  memory:     ${config.memory.dir}`,
   ];

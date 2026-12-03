@@ -21,7 +21,7 @@ host. El núcleo del agente permanece idéntico; solo cambia la puerta delante d
 flowchart TB
   subgraph CH["Channels — each owns its auth model"]
     CLI["CLI<br/>local user"]
-    TG["Telegram<br/>owner-lock (TOFU)"]
+    TG["Telegram<br/>owner ID"]
     HTTP["HTTP API<br/>bearer token"]
     MCP["MCP-server<br/>local / stdio"]
     DISCORD["Discord<br/>owner id"]
@@ -68,7 +68,7 @@ el canal decide *quién puede preguntar*, WARDEN decide *qué puede ejecutarse*.
 | Canal | Estado | Modelo owner / Auth | Dependencias externas | Mejor para | Encaje en el ecosistema |
 |---|---|---|---|---|---|
 | **CLI** | SHIPPED | Usuario local (aprobación interactiva en terminal) | none | dev / scripts / cron | n/a |
-| **Telegram** | SHIPPED | Owner-lock, trust-on-first-use — el primer `/start` reclama el bot (`ARGUS_TELEGRAM_OWNER_ID` anula), persisted; sensitive tools requieren `/yes` en chat | bot token | asistente móvil personal | high |
+| **Telegram** | SHIPPED | Owner-lock, ID del dueño en el host (`ARGUS_TELEGRAM_OWNER_ID`), compatible con la configuración guardada; sensitive tools requieren `/yes` en chat | bot token | asistente móvil personal | high |
 | **HTTP API** | SHIPPED *(this release)* | `GET /health` abierto (sin secreto); `GET /status` y `POST /ask` requieren `Bearer ARGUS_HTTP_TOKEN`; sensitive tools default-deny | none (built-in `node:http`) | automatización, frontends web, health monitoring; sustrato para voice/web | high — `/health` es cómo ARGUS aparece como nodo para Alien Monitor 👽 |
 | **MCP-server** | SHIPPED *(this release)* | Local / stdio; expone tools `argus_ask` y `argus_status`; sensitive tools default-deny | MCP client (Claude Desktop, Cursor, otros agentes) | ser **usado como herramienta** por otros agentes / IDEs; rol economy provider | highest — así ARGUS vende su capability en el mesh / hub 🛒 |
 | **Discord** | PLANNED | Owner-lock por Discord user id | bot token | comunidades / personal | high |
@@ -241,7 +241,7 @@ La seguridad de canales descansa en una separación clara de responsabilidades:
 
 - **Owner-gating es per-channel y está integrado.** Cada adapter es responsable de
   demostrar *quién* habla — la CLI confía en el usuario local, Telegram owner-lock
-  en el primer `/start`, HTTP requiere el bearer token, MCP se apoya en la
+  por ID de usuario configurado en el host, HTTP requiere el bearer token, MCP se apoya en la
   stdio boundary local. No hay auth global channel-agnostic; cada canal usa
   el modelo apropiado a su threat surface.
 - **WARDEN revisa cada MCP tool independientemente del canal.** La autenticación responde

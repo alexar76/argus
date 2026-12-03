@@ -12,6 +12,7 @@ import { notifyOwnerWhenReady } from "./channels/owner-notify.js";
 import { CatalogConnector } from "./mcp/catalog.js";
 import { buildBuiltinTools } from "./tools/builtin.js";
 import { buildEcosystemTools } from "./tools/ecosystem.js";
+import { buildMetisSearch } from "./tools/metis-search.js";
 import { buildExternalResearchTools } from "./tools/external-research.js";
 import { buildTravelBookingTools } from "./tools/travel-booking.js";
 import { buildLasoCardTools } from "./tools/laso.js";
@@ -237,6 +238,8 @@ export class Runtime {
       origin, token: bookingToken, otpSender, otpSubject: process.env.ARGUS_BOOKING_OTP_SUBJECT?.trim(),
       mail: new MailService(this.config.stateDir),
     } : undefined);
+    const searchEndpoint = process.env.ARGUS_METIS_SEARCH_URL?.trim();
+    if (this.config.mode === "live" && searchEndpoint) tools.push(buildMetisSearch(searchEndpoint));
     const key = process.env.ARGUS_EXTERNAL_X402_WALLET_KEY?.trim();
     if (this.config.mode !== "live" || !this.config.cryptoEnabled || !key) return tools;
     const wallet = this._externalWallet ??= new Wallet(key);
