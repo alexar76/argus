@@ -1,6 +1,6 @@
 {
   "name": "@alexar76/argus3",
-  "version": "0.6.2",
+  "version": "0.6.3",
   "mcpName": "io.github.alexar76/argus3",
   "description": "ARGUS-3 — WARDEN MCP firewall blocks poisoned servers before any tool runs. Frugal personal AI agent; wallet and on-chain economy optional; crypto OFF by default.",
   "type": "module",
@@ -38,7 +38,7 @@
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
     "test:watch": "vitest",
-    "prepublishOnly": "npm run build"
+    "prepack": "npm run build && node scripts/check-ws-bundle.mjs"
   },
   "keywords": [
     "mcp",
@@ -59,7 +59,7 @@
     "access": "public"
   },
   "dependencies": {
-    "@aimarket/warden": "0.35.0",
+    "@aimarket/warden": "0.43.0",
     "@modelcontextprotocol/sdk": "^1.12.0",
     "@noble/post-quantum": "^0.7.1",
     "@x402/core": "2.30.0+aimarket.zod4.1",
@@ -70,8 +70,8 @@
     "nodemailer": "10.5.0",
     "pdfjs-dist": "6.5.438",
     "playwright-core": "1.64.1",
-    "viem": "^2.21.55",
-    "ws": "8.23.0",
+    "viem": "2.58.10",
+    "ws": "8.23.1",
     "zod": "4.6.7"
   },
   "peerDependencies": {
@@ -99,7 +99,7 @@
     "@x402/core"
   ],
   "overrides": {
-    "ws": "8.23.0",
+    "ws": "8.23.1",
     "picomatch": "file:third_party/picomatch-4.0.8.tgz"
   }
 }

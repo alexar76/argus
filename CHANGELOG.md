@@ -2,6 +2,12 @@
 
 All notable changes to ARGUS-3 (`@alexar76/argus3`, CLI `argus`, npm `argus-warden`).
 
+## 0.6.3
+
+The x402 bundle now ships `viem` 2.58.10 and its `ws` 8.23.1 dependency. This fixes GHSA-37g9-w4hg-h9qr for downstream npm installs. Packing a release checks each bundled copy against the pinned version.
+
+Since 0.6.2, ARGUS has also gained METIS search and additional public data sources, records model usage and MCP context, and calculates budget usage using the resolved model's price.
+
 ## 0.6.2 — 2026-11-21
 
 A patch release: WARDEN 0.35.0. ARGUS's own code is unchanged, and nothing ARGUS shows or decides changes.
