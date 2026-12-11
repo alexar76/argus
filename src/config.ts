@@ -5,6 +5,7 @@ import { resolve, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { homedir } from "node:os";
 import { resolveWalletKey } from "./economy/keystore.js";
+import type { PrepaidConfig } from "./economy/modelmarket-prepaid.js";
 import type {
   BudgetLimits,
   McpServerRef,
@@ -109,6 +110,8 @@ export interface EconomyConfig {
   /** ARGUS's own Ed25519 seed (hex) that the mandate is issued to. From ARGUS_AGENT_KEY only;
    *  never written to disk by ARGUS. */
   agentKeySeedHex?: string;
+  /** Dedicated prepaid account for small ModelMarket purchases. */
+  prepaid?: PrepaidConfig;
   verifyTee: boolean;
   /** Pay-on-Verified: the hub escrows each paid invoke until Metis verdicts the output
    *  (pass → captured, fail → refunded). Buyer opt-in — OFF by default; the `--verified`

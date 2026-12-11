@@ -24,6 +24,7 @@ import { MailService } from "./mail/index.js";
 import { buildChainContext, shouldBuildChainContext, type ChainContext } from "./ecosystem/networks.js";
 import { Agent, type ApproveFn, type RunResult } from "./core/agent.js";
 import { AimarketConsumer } from "./economy/aimarket.js";
+import { MODEL_MARKET, ModelMarketPrepaid } from "./economy/modelmarket-prepaid.js";
 import { AgentKey, MandateCredential } from "./economy/aimarket-mandate.js";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -50,6 +51,7 @@ export class Runtime {
   readonly chain: ChainContext | null;
   private _wallet: Wallet | null = null;
   private _externalWallet: Wallet | null = null;
+  private _prepaid?: ModelMarketPrepaid;
   /** MCP WARDEN blocks since last monitor push — scoped to this runtime instance. */
   readonly wardenBlocks = new WardenBlockBuffer();
   /** When the owner was last told that a server got blocked while running (see connectMcp). */
@@ -160,10 +162,15 @@ export class Runtime {
   consumer(): AimarketConsumer | null {
     if (!this.economyEnabled) return null;
     const e = this.config.economy;
+    if (e.prepaid && this.config.mode === "live" && e.hubUrl.replace(/\/+$/, "") === MODEL_MARKET) {
+      this._prepaid ??= new ModelMarketPrepaid(e.prepaid, this.config.stateDir,
+        this.config.cryptoEnabled && e.chain === "base" && e.token === "USDC" ? e.walletKey : undefined);
+    }
     return new AimarketConsumer({
       hubUrl: e.hubUrl,
       walletKey: e.walletKey ?? "",
       mandate: this.mandate() ?? undefined,
+      prepaid: this._prepaid,
       affiliate: e.affiliate,
       verifyTee: e.verifyTee,
       verifyOutputs: e.verifyOutputs,

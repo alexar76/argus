@@ -213,6 +213,7 @@ export interface DiscoveredCapability {
   observations30d?: number;
   p50LatencyMs?: number;
   sourceHub?: string;
+  creditsEligible?: boolean;
 }
 
 /** Pay-on-Verified outcome for one paid invoke — the hub's `verification` envelope
@@ -243,6 +244,8 @@ export interface InvokeOutcome {
   receiptValid: boolean;
   latencyMs: number;
   error?: string;
+  paymentRail?: "modelmarket_credits";
+  receipt?: Record<string, unknown>;
   /** Pay-on-Verified verdict — present only when verified settlement was requested. */
   verification?: VerificationOutcome;
 }
@@ -258,6 +261,7 @@ export interface EconomyConsumer {
       sourceHub?: string;
       /** Buyer task description Metis judges the output against (Pay-on-Verified). */
       intent?: string;
+      maxPriceUsd?: number;
     },
   ): Promise<InvokeOutcome>;
   settle(): Promise<{ refundedUsd: number; usedUsd: number }>;

@@ -1,6 +1,7 @@
 import { fetchNoRedirect } from "../credential-fetch.js";
 import type { DiscoveredCapability, EconomyConsumer, InvokeOutcome, Logger, VerificationOutcome } from "../types.js";
 import type { MandateCredential } from "./aimarket-mandate.js";
+import { MODEL_MARKET, type ModelMarketPrepaid } from "./modelmarket-prepaid.js";
 
 /** Max bytes to read from a Hub error response body (guards OOM on a malicious
  *  or misconfigured endpoint that streams an unbounded response). */
@@ -58,6 +59,7 @@ export interface AimarketConsumerOptions {
    *  from the owner's hub account under the mandate's limits: no channel, no wallet, no chain,
    *  and ARGUS never holds the owner's API key. */
   mandate?: MandateCredential;
+  prepaid?: ModelMarketPrepaid;
   affiliate: string;
   verifyTee: boolean;
   /** Pay-on-Verified: request Metis-verified (escrowed) settlement on every paid invoke. */
@@ -198,6 +200,7 @@ export class AimarketConsumer implements EconomyConsumer {
         observations30d: c.observations_30d,
         p50LatencyMs: c.p50_latency_ms,
         sourceHub: c.source_hub,
+        creditsEligible: c.credits_eligible === true && c.offerable === true && c.demo !== true,
       } satisfies DiscoveredCapability;
     });
   }
@@ -214,8 +217,33 @@ export class AimarketConsumer implements EconomyConsumer {
   async invoke(
     capabilityId: string,
     input: unknown,
-    opts?: { productId?: string; sourceHub?: string; intent?: string },
+    opts?: { productId?: string; sourceHub?: string; intent?: string; maxPriceUsd?: number },
   ): Promise<InvokeOutcome> {
+    const prepaid = this.o.prepaid;
+    if (prepaid && !this.o.verifyOutputs && this.o.hubUrl.replace(/\/+$/, "") === MODEL_MARKET &&
+        (!opts?.sourceHub || opts.sourceHub === "local")) {
+      const cap = Math.min(prepaid.maxCallUsd, opts?.maxPriceUsd ?? prepaid.maxCallUsd);
+      const matches = (await this.discover(capabilityId, cap, 20)).filter((offer) =>
+        offer.capabilityId === capabilityId && offer.sourceHub === "local" &&
+        (!opts?.productId || offer.productId === opts.productId) &&
+        (offer.trustScore ?? 0) >= this.o.minHubTrust);
+      const offer = matches.length === 1 ? matches[0] : undefined;
+      if (offer?.creditsEligible && offer.priceUsd > 0 && offer.priceUsd <= cap) {
+        const start = Date.now();
+        const { status, body } = await prepaid.invoke({
+          product_id: offer.productId, capability_id: capabilityId, source_hub: "local",
+          input: input ?? {}, max_price_usd: offer.priceUsd,
+        });
+        const ok = status === 200 && body.success === true;
+        const receipt = body.receipt && typeof body.receipt === "object"
+          ? body.receipt as Record<string, unknown> : undefined;
+        return {
+          ok, output: body.result ?? null, priceUsd: typeof body.price_usd === "number" ? body.price_usd : 0,
+          latencyMs: Date.now() - start, receiptValid: false, receipt, paymentRail: "modelmarket_credits",
+          error: ok ? undefined : (typeof body.error === "string" ? body.error : `http_${status}`),
+        };
+      }
+    }
     if (this.o.mandate) return this.invokeWithMandate(capabilityId, input, opts);
     const agent = await this.ready();
     const channelId = await this.ensureChannel();

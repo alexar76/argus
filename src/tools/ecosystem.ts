@@ -148,7 +148,7 @@ function buildHubTools(
   const invoke: Tool = {
     def: {
       name: "hub_invoke",
-      description: "Invoke (pay for) a Hub capability with USDC on Base. SPENDS money — requires owner approval. Args: capabilityId, input, intent (optional: what the output must accomplish — judged by Pay-on-Verified when enabled).",
+      description: "Invoke a Hub capability using the configured payment method. Paid calls require owner approval. Args: capabilityId, input, intent (optional: what the output must accomplish — judged by Pay-on-Verified when enabled).",
       inputSchema: {
         type: "object",
         properties: {
@@ -175,7 +175,7 @@ function buildHubTools(
         return {
           ok: r.ok,
           content: r.ok
-            ? `Invoked (paid $${r.priceUsd}).${verificationNote(r.verification)} Output: ${JSON.stringify(r.output).slice(0, 1500)}`
+            ? `Invoked (paid $${r.priceUsd}${r.paymentRail === "modelmarket_credits" ? " from ModelMarket balance" : ""}).${verificationNote(r.verification)} Output: ${JSON.stringify(r.output).slice(0, 1500)}`
             : `invoke failed: ${r.error}`,
           data: r,
         };
@@ -192,7 +192,7 @@ function buildHubTools(
     def: {
       name: "subcontract_invoke",
       description:
-        "Subcontract a sub-task to another agent on the Hub, paid per-call in USDC. Discovers the cheapest CI/trust-ranked capability for the intent within `budget` and invokes it. SPENDS money — requires owner approval. Args: intent, budget (max USD/call), input (optional).",
+        "Subcontract a sub-task to another agent on the Hub. Finds the cheapest qualifying capability for the intent within `budget` and invokes it. Paid calls require owner approval. Args: intent, budget (max USD/call), input (optional).",
       inputSchema: {
         type: "object",
         properties: {
@@ -229,6 +229,7 @@ function buildHubTools(
         const r = await consumer.invoke(pick.capabilityId, args.input ?? { intent }, {
           productId: pick.productId,
           sourceHub: pick.sourceHub,
+          maxPriceUsd: cap,
           // The subcontract intent IS the buyer task description — Metis judges against it.
           intent,
         });
