@@ -5,6 +5,7 @@ import { request as httpRequest, type IncomingMessage } from "node:http";
 import { request as httpsRequest, type RequestOptions } from "node:https";
 import { isIP } from "node:net";
 import { isNonPublicAddress } from "./public-address.js";
+import { currentTimeTool } from "./current-time.js";
 import type { Logger, MemoryStore, Tool } from "../types.js";
 import type { EgressGuard } from "@aimarket/warden";
 
@@ -24,7 +25,7 @@ export const WEB_FETCH_MAX_BYTES = 2_000_000;
  * the host belongs behind an MCP server so WARDEN governs it.
  */
 export function buildBuiltinTools(deps: BuiltinDeps): Tool[] {
-  return [webFetch(deps), recallMemory(deps)];
+  return [webFetch(deps), recallMemory(deps), currentTimeTool()];
 }
 
 function webFetch({ log, egress }: BuiltinDeps): Tool {

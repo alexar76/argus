@@ -1,3 +1,4 @@
+import type { MarketConfig } from "./providers/market.js";
 import { readFileSync, existsSync } from "node:fs";
 import type { SandboxSettings } from "./mcp/sandbox.js";
 import { resolve, dirname, join } from "node:path";
@@ -51,11 +52,24 @@ export interface ProviderConfig {
   baseUrl?: string;
   /** Name of the env var that holds the API key (e.g. "DEEPSEEK_API_KEY"). */
   apiKeyEnv?: string;
+  /**
+   * Per-request model timeout in ms for openai/local kinds (default 120000, allowed 1000–900000).
+   * Raise it for slow or shared GPUs, such as a provider computer in the DYNAMIS federation.
+   */
+  timeoutMs?: number;
 }
 
 export interface ModelConfig {
   /** "providerId/model", e.g. "anthropic/claude-sonnet-4-6". */
   ref: string;
+  /** One explicitly configured local model to try if the primary local model is unavailable. */
+  localFallback?: {
+    ref: string;
+    /** Baseline tested capacity when the provider cannot report a loaded model. */
+    contextTokens: number;
+    /** Trusted DYNAMIS provider catalogue URL for the active context of a loaded model. */
+    contextUrl?: string;
+  };
   /** USD per 1M tokens — drives the token meter. Edit for your real rates. */
   pricing?: Pricing;
   maxTokens?: number;
@@ -187,6 +201,8 @@ export interface ArgusConfig {
   /** Live run feed for Alien Monitor graph node (fail-soft push after each run). */
   monitor: MonitorFeedConfig;
   arena: { handle?: string; frugalUsd?: number; polyglotMin?: number };
+  /** How a provider of kind "market" chooses models (docs/market-model-selection.md). */
+  market?: MarketConfig;
   stateDir: string;
   /** The argus.config.json this was loaded from; hidden from sandboxed MCP servers. */
   configPath?: string;

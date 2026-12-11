@@ -278,6 +278,27 @@ function hubTools(c: EconomyConsumer): Tool[] {
 }
 
 describe("hire tools surface the pay-on-verified outcome", () => {
+  it("uses measured reputation and routed prices when ordering catalogue results", async () => {
+    const fetch = vi.fn(async (_url: string) => json({ matches: [
+      { capability_id: "weather.unobserved", name: "Unobserved", score: 0.7,
+        trust_score: 0.95, reputation_basis: "unobserved", price_per_call_usd: 0.01 },
+      { capability_id: "weather.measured", name: "Measured", score: 0.7,
+        trust_score: 0.8, reputation_basis: "measured", observations_30d: 12,
+        price_per_call_usd: 0.01, routed_price_usd: 0.011 },
+      { capability_id: "weather.overbudget", name: "Too expensive", score: 0.9,
+        trust_score: 1, reputation_basis: "measured", price_per_call_usd: 0.01, routed_price_usd: 0.02 },
+    ] }));
+    vi.stubGlobal("fetch", fetch);
+    const discover = hubTools(consumer()).find(t => t.def.name === "hub_discover")!;
+    const ranked = await discover.run({ intent: "weather", budget: 0.015 }, { ...ctx, approved: false });
+    expect(new URL(String(fetch.mock.calls[0]?.[0])).searchParams.get("limit")).toBe("20");
+    expect(ranked.data).toMatchObject([{ capabilityId: "weather.measured", priceUsd: 0.011 }, { capabilityId: "weather.unobserved" }]);
+    expect(ranked.content).toContain("12 observations in 30d");
+    expect(ranked.content).toContain("no measured reputation");
+    const exact = await discover.run({ intent: "weather.unobserved", budget: 0.015 }, { ...ctx, approved: false });
+    expect(exact.data).toMatchObject([{ capabilityId: "weather.unobserved" }, { capabilityId: "weather.measured" }]);
+  });
+
   it("hub_invoke forwards the intent and reports a settled verdict", async () => {
     const { c, invocations } = fakeConsumer({
       status: "settled", verified: true, verifyScore: 0.93, traceId: "tr_7", refunded: false, nonce: "rcpt_7",

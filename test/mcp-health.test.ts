@@ -115,6 +115,21 @@ describe('the owner is told', () => {
     expect(identity).not.toContain('warden scan');
   });
 
+  it('includes the full Telegram review command only for eligible tool changes', () => {
+    const note = blockedServersNote([
+      state({}),
+      state({ id: 'moved', reasons: ['TOOL_DEF_DRIFT', 'SERVER_IDENTITY_DRIFT'] }),
+      state({ id: 'local-stdio' }),
+      state({ id: 'catalog-only', source: 'catalog' }),
+      state({ id: 'other-policy', reasons: ['TOOL_POISONING'] }),
+    ], new Set(['aimarket-web', 'moved', 'catalog-only', 'other-policy']));
+    expect(note).toContain('/warden_review aimarket-web');
+    expect(note).not.toContain('pins approve aimarket-web');
+    expect(note).toContain('argus warden pins approve moved');
+    expect(note).toContain('argus warden pins approve local-stdio');
+    expect(note).not.toMatch(/\/warden_review (moved|local-stdio|catalog-only|other-policy)/);
+  });
+
   it('a note written before Telegram is up is delivered when it comes up', async () => {
     const got: OwnerNote[] = [];
     notifyOwnerWhenReady({ text: 'blocked at startup' });

@@ -1,6 +1,7 @@
 /** These actions require an interactive decision on the exact arguments. */
 export function requiresExactApproval(tool: string): boolean {
-  return tool === "travel_book_approve" || tool === "cmc_buy_quotes" || tool === "laso_buy_card"
+  // dynamis.market.use: sending tasks to other people's computers is shown in full and never granted by --yes.
+  return tool === "travel_book_approve" || tool === "cmc_buy_quotes" || tool === "laso_buy_card" || tool === "dynamis.market.use"
     || /^(?:tavily_buy_|chuhching_buy_|browserbase_)/.test(tool);
 }
 

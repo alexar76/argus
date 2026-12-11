@@ -14,7 +14,7 @@ export interface ArenaLike {
 }
 
 export interface HttpChannelOptions {
-  agent: Agent;
+  agent: Pick<Agent, "run">;
   port: number;
   log: Logger;
   /** Bearer token required for POST /ask. If unset, /ask is disabled. */

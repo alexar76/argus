@@ -118,7 +118,9 @@ dependency). It splits cleanly into an **open observability plane** and a
 }
 ```
 
-`mcp` counts the MCP servers ARGUS was asked to use: connected, blocked by WARDEN, or failed (unreachable, refused to launch, or its tool list could not be read). ARGUS keeps running without a blocked server's tools, so `status` stays `"ok"`. A server blocked at startup stays blocked until someone re-approves it (`argus warden pins approve <id>`) and ARGUS restarts; one whose tools changed while connected is used again once they match the approval. `/status` names each server with its WARDEN codes. When Telegram is on, the owner is told: at startup, and when a running server gets blocked (at most once per server per hour).
+`mcp` counts the MCP servers ARGUS was asked to use: connected, blocked by WARDEN, or failed (unreachable, refused to launch, or its tool list could not be read). ARGUS keeps running without a blocked server's tools, so `status` stays `"ok"`. After terminal approval with `argus warden pins approve <id>`, restart ARGUS; one whose tools changed while connected is used again once they match the approval. `/status` names each server with its WARDEN codes. When Telegram is on, the owner is told: at startup, and when a running server gets blocked (at most once per server per hour).
+
+The host-configured owner can run `/warden_review aimarket-web` in the private Telegram chat. ARGUS shows the old and new definitions. The button approves that snapshot within five minutes. ARGUS reads the definitions again before writing the pin and reconnects the server. Use the terminal for launch identity changes, stdio servers, or policies requiring a signature by a trusted approver.
 
 `POST /ask` takes `{"task": "..."}` and returns the answer alongside the budget
 meter and the run outcome:

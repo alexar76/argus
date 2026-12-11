@@ -2,6 +2,10 @@
 
 All notable changes to ARGUS-3 (`@alexar76/argus3`, CLI `argus`, npm `argus-warden`).
 
+## Unreleased
+
+- A provider in `argus.config.json` may set `timeoutMs` (1000–900000, default 120000) for its model calls. Slow or shared GPUs, such as a provider computer in the DYNAMIS federation (`https://dynamis.modelmarket.dev/market/v1`), need more than two minutes for a long agent prompt.
+
 ## 0.6.3
 
 The x402 bundle now ships `viem` 2.58.10 and its `ws` 8.23.1 dependency. This fixes GHSA-37g9-w4hg-h9qr for downstream npm installs. Packing a release checks each bundled copy against the pinned version.

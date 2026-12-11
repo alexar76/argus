@@ -8,6 +8,7 @@ import { LumenOracle } from "./economy/lumen.js";
 import { EgressGuard, ThreatFeed, Warden } from "@aimarket/warden";
 import { ProviderRouter } from "./providers/router.js";
 import { McpHost, WardenBlockedError, type McpServerState } from "./mcp/host.js";
+import { telegramPinTarget } from "./mcp/pin-review.js";
 import { notifyOwnerWhenReady } from "./channels/owner-notify.js";
 import { CatalogConnector } from "./mcp/catalog.js";
 import { buildBuiltinTools } from "./tools/builtin.js";
@@ -205,7 +206,7 @@ export class Runtime {
       }
     }
     const refused = this.host.serverStates().filter((st) => st.state === "blocked");
-    if (refused.length) this.reportBlocked(refused);
+    if (refused.length) await this.reportBlocked(refused);
     // From here on, a server whose tools change under it is reported as it happens. At startup one
     // message covers them all.
     this.host.onBlocked = (st) => {
@@ -213,16 +214,26 @@ export class Runtime {
       const last = this.blockNotedAt.get(st.id) ?? 0;
       const quiet = Date.now() - last < BLOCK_NOTE_QUIET_MS;
       if (!quiet) this.blockNotedAt.set(st.id, Date.now());
-      this.reportBlocked([st], !quiet);
+      void this.reportBlocked([st], !quiet).catch(() => this.log.warn("Could not prepare WARDEN owner notification"));
     };
     return { connected, blocked };
   }
 
   /** Error log, and the owner once the Telegram channel is up; without a channel the log line is all there is. */
-  private reportBlocked(states: McpServerState[], tellOwner = true): void {
+  private async reportBlocked(states: McpServerState[], tellOwner = true): Promise<void> {
     this.log.error(`WARDEN blocked ${states.length} MCP server(s); running without their tools: ` +
       states.map((st) => `${st.id}${st.source === "catalog" ? " (catalog)" : ""} (${st.reasons.join(", ") || "policy"})`).join("; "));
-    if (tellOwner) notifyOwnerWhenReady({ text: blockedServersNote(states) });
+    if (!tellOwner) return;
+    const telegram = new Set<string>();
+    const ownerEnv = process.env.ARGUS_TELEGRAM_OWNER_ID?.trim();
+    const owner = ownerEnv ? Number(ownerEnv) : this.config.telegram.ownerId;
+    if (owner && Number.isSafeInteger(owner) && owner > 0) {
+      for (const state of states) {
+        if (state.source === "config" && state.reasons.length && state.reasons.every((reason) => TELEGRAM_APPROVABLE.has(reason))
+          && await telegramPinTarget(this, state.id).catch(() => undefined)) telegram.add(state.id);
+      }
+    }
+    notifyOwnerWhenReady({ text: blockedServersNote(states, telegram) });
   }
 
   /** Every MCP server this runtime was asked to use, and whether it got to. */
@@ -266,6 +277,10 @@ export class Runtime {
 
   async buildAgent(approve?: ApproveFn): Promise<Agent> {
     await this.connectMcp();
+    return this.createAgent(approve);
+  }
+
+  createAgent(approve?: ApproveFn): Agent {
     const classifier = createInjectionClassifier({
       chat: async (prompt) => {
         const res = await this.router.chat("triage", {
@@ -351,7 +366,8 @@ export class Runtime {
 const BLOCK_NOTE_QUIET_MS = 60 * 60 * 1000;
 
 /** Codes that `argus warden pins approve` resolves, when every other gate passes. */
-const APPROVABLE = new Set(["TOOL_DEF_DRIFT", "PIN_FORMAT_UPGRADE_REQUIRED", "SERVER_IDENTITY_DRIFT"]);
+const TELEGRAM_APPROVABLE = new Set(["TOOL_DEF_DRIFT", "PIN_FORMAT_UPGRADE_REQUIRED"]);
+const APPROVABLE = new Set([...TELEGRAM_APPROVABLE, "SERVER_IDENTITY_DRIFT"]);
 
 /**
  * The owner's message about servers WARDEN refused. Configured servers are named, with their WARDEN
@@ -359,17 +375,22 @@ const APPROVABLE = new Set(["TOOL_DEF_DRIFT", "PIN_FORMAT_UPGRADE_REQUIRED", "SE
  * chose. The approve command is offered only where it applies: a configured server, an id that needed
  * no cleaning, and a pin problem as the reason.
  */
-export function blockedServersNote(states: McpServerState[]): string {
+export function blockedServersNote(states: McpServerState[], telegramReviewable: ReadonlySet<string> = new Set()): string {
   const own = states.filter((s) => s.source === "config");
   const listed = states.length - own.length;
   const lines = [`WARDEN blocked ${states.length} MCP server(s). ARGUS is running without their tools.`];
   for (const s of own) lines.push(`• ${s.id}: ${s.reasons.join(", ") || "blocked by policy"}`);
   if (listed) lines.push(`• ${listed} server(s) from a remote catalog`);
-  const approvable = own.filter((s) => !s.id.includes("?") && s.reasons.length > 0 && s.reasons.every((r) => APPROVABLE.has(r)));
-  if (approvable.length) {
+  const approvable = own.filter((s) => /^[A-Za-z0-9._-]{1,64}$/.test(s.id) && s.reasons.length > 0 && s.reasons.every((r) => APPROVABLE.has(r)));
+  const telegram = approvable.filter((s) => telegramReviewable.has(s.id) && s.reasons.every((r) => TELEGRAM_APPROVABLE.has(r)));
+  const terminal = approvable.filter((s) => !telegram.includes(s));
+  if (telegram.length) {
+    lines.push("Review the changed tool definitions in this private Telegram chat.", ...telegram.map((s) => `/warden_review ${s.id}`));
+  }
+  if (terminal.length) {
     lines.push(
       "Their approved tool definitions or launch settings changed. Review and re-approve at a terminal on this host, then restart ARGUS:",
-      ...approvable.map((s) => `argus warden pins approve ${s.id}`),
+      ...terminal.map((s) => `argus warden pins approve ${s.id}`),
     );
   }
   if (approvable.length < states.length) lines.push("For the others, see the findings with: argus warden scan");

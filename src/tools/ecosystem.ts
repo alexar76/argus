@@ -109,7 +109,7 @@ function buildHubTools(
   const discover: Tool = {
     def: {
       name: "hub_discover",
-      description: "Discover paid capabilities on the AIMarket Hub by natural-language intent + budget (USD). Read-only.",
+      description: "Search the ModelMarket catalogue by intent or exact capability ID and budget in USD per call. Ranks relevant offers using measured reputation when available. Read-only.",
       inputSchema: {
         type: "object",
         properties: { intent: { type: "string" }, budget: { type: "number", description: "max USD/call" } },
@@ -120,11 +120,25 @@ function buildHubTools(
     run: async (args) => {
       if (!consumer) return { ok: false, content: "Hub discovery needs a wallet (set ARGUS_WALLET_KEY)." };
       try {
-        const caps = await consumer.discover(String(args.intent ?? ""), Number(args.budget ?? defaultBudgetUsd), 5);
-        if (!caps.length) return { ok: true, content: "No capabilities matched." };
-        const trusted = caps.filter((c) => (c.trustScore ?? 0) >= minHubTrust);
-        const ranked = rankByCi(trusted as unknown as Record<string, unknown>[]) as unknown as typeof caps;
-        return { ok: true, content: ranked.map((c) => `• ${c.name} — $${c.priceUsd}/call  trust ${c.trustScore ?? "?"}  [${c.capabilityId}]`).join("\n"), data: ranked };
+        const intent = String(args.intent ?? "").trim().slice(0, 500);
+        const budget = clampBudget(args.budget ?? defaultBudgetUsd, 100);
+        const caps = await consumer.discover(intent, budget, 20);
+        const eligible = caps.filter((cap) =>
+          Number.isFinite(cap.priceUsd) && cap.priceUsd >= 0 && cap.priceUsd <= budget && (cap.trustScore ?? 0) >= minHubTrust);
+        const ranked = rankByCi(eligible as unknown as Record<string, unknown>[]) as unknown as typeof caps;
+        const unit = (value: number | undefined) => typeof value === "number" && Number.isFinite(value)
+          ? Math.max(0, Math.min(1, value)) : 0.5;
+        const score = (cap: typeof caps[number]) => 0.7 * unit(cap.catalogueScore)
+          + 0.3 * (cap.reputationBasis === "unobserved" ? 0.5 : unit(cap.trustScore));
+        const exact = (cap: typeof caps[number]) => Number(cap.capabilityId === intent);
+        const shortlist = ranked.sort((a, b) => exact(b) - exact(a) || score(b) - score(a)).slice(0, 5);
+        if (!shortlist.length) return { ok: true, content: "No capabilities matched the budget and trust floor." };
+        const content = shortlist.map((cap) => {
+          const reputation = cap.reputationBasis === "unobserved" ? "no measured reputation"
+            : `trust ${cap.trustScore ?? "?"}${cap.reputationBasis === "measured" ? ` (${cap.observations30d ?? "?"} observations in 30d)` : ""}`;
+          return `• ${cap.name} — $${cap.priceUsd}/call · ${reputation} · [${cap.capabilityId}] via ${cap.sourceHub ?? "local"}`;
+        }).join("\n");
+        return { ok: true, content, data: shortlist };
       } catch (err) {
         return { ok: false, content: `hub_discover failed: ${(err as Error).message}` };
       }

@@ -2,6 +2,8 @@ import type { ArgusConfig } from "../../config.js";
 import { createLogger } from "../../logger.js";
 import { Runtime } from "../../runtime.js";
 import { TelegramBot } from "../../telegram/bot.js";
+import type { Agent } from "../../core/agent.js";
+import { applyMcpPin, reviewMcpPin, type McpPinReview } from "../../mcp/pin-review.js";
 import { configuredItchPurchase } from "../../checkout/itch-purchase.js";
 import { configuredHudsonPurchase } from "../../checkout/hudson-purchase.js";
 import { HttpChannel } from "../../channels/http.js";
@@ -12,6 +14,21 @@ import { VERSION } from "../util.js";
 import { resolveTelegramToken, telegramTokenStatus, encryptToken, saveTelegramToken, telegramTokenPath } from "../../economy/keystore.js";
 import { createInterface } from "node:readline/promises";
 import { stdin, stdout } from "node:process";
+
+function liveChannelAgent(rt: Runtime, initial: Agent) {
+  let current = initial;
+  return {
+    agent: { run: (...args: Parameters<Agent["run"]>) => current.run(...args) },
+    pins: {
+      review: (id: string) => reviewMcpPin(rt, id),
+      apply: async (review: McpPinReview) => {
+        const outcome = await applyMcpPin(rt, review);
+        if (outcome === "connected") current = rt.createAgent();
+        return outcome;
+      },
+    },
+  };
+}
 
 export function telegramEnabled(stateDir: string): boolean {
   const disabled = process.env.ARGUS_TELEGRAM_DISABLED;
@@ -55,10 +72,10 @@ export async function cmdTelegram(config: ArgusConfig, args?: { rest: string[] }
   const ownerId = ownerEnv ? Number(ownerEnv) : config.telegram.ownerId;
 
   let bot: TelegramBot | undefined;
-  const agent = await rt.buildAgent((req) => bot!.approver(req));
+  const active = liveChannelAgent(rt, await rt.buildAgent((req) => bot!.approver(req)));
   const arena = new Arena(rt.memory, config, log.child("arena"), rt.economyEnabled);
   bot = new TelegramBot({
-    token, agent, arena, stateDir: config.stateDir, ownerId, log: log.child("telegram"), mailModels: rt.router,
+    token, ...active, arena, stateDir: config.stateDir, ownerId, log: log.child("telegram"), mailModels: rt.router,
     purchase: configuredItchPurchase(config.stateDir, config.mode, rt.reportProviderActivity),
     hudsonPurchase: configuredHudsonPurchase(config.stateDir, config.mode, rt.reportProviderActivity),
   });
@@ -94,7 +111,7 @@ export async function cmdServe(config: ArgusConfig): Promise<number> {
     console.error("No LLM provider configured. Try `argus doctor`.");
     return 1;
   }
-  const agent = await rt.buildAgent();
+  const active = liveChannelAgent(rt, await rt.buildAgent());
   const arena = new Arena(rt.memory, config, log.child("arena"), rt.economyEnabled);
   const stoppers: Array<() => unknown> = [];
   const longRunning: Promise<unknown>[] = [];
@@ -103,7 +120,7 @@ export async function cmdServe(config: ArgusConfig): Promise<number> {
     const wallet = rt.wallet();
     const chain = rt.chain;
     const http = new HttpChannel({
-      agent,
+      agent: active.agent,
       arena,
       port: config.http.port,
       token: process.env.ARGUS_HTTP_TOKEN?.trim(),
@@ -138,7 +155,7 @@ export async function cmdServe(config: ArgusConfig): Promise<number> {
     const ownerEnv = process.env.ARGUS_TELEGRAM_OWNER_ID?.trim();
     const ownerId = ownerEnv ? Number(ownerEnv) : config.telegram.ownerId;
     const bot = new TelegramBot({
-      token: tgToken, agent, arena, stateDir: config.stateDir, ownerId, log: log.child("telegram"), mailModels: rt.router,
+      token: tgToken, ...active, arena, stateDir: config.stateDir, ownerId, log: log.child("telegram"), mailModels: rt.router,
       purchase: configuredItchPurchase(config.stateDir, config.mode, rt.reportProviderActivity),
       hudsonPurchase: configuredHudsonPurchase(config.stateDir, config.mode, rt.reportProviderActivity),
     });

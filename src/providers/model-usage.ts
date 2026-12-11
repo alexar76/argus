@@ -6,6 +6,12 @@ import type { LLMRequest, Logger } from "../types.js";
 
 export type ModelUsageSink = (row: Record<string, unknown>) => void;
 
+export class ModelHttpError extends Error {
+  constructor(provider: string, readonly status: number, body: string, readonly retryAfter: string | null) {
+    super(`${provider} HTTP ${status}: ${body.slice(0, 500)}`);
+  }
+}
+
 export function modelUsageSink(stateDir: string, mode: string, log: Logger): ModelUsageSink {
   return (row) => {
     try {
@@ -59,17 +65,17 @@ export async function modelResponse(opts: {
   const started = performance.now();
   const timestamp = new Date().toISOString();
   const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), timeoutMs);
-  const signal = request.signal ?? ctrl.signal;
+  const timer = setTimeout(() => ctrl.abort(new DOMException(`Model request timed out after ${timeoutMs} ms`, "TimeoutError")), timeoutMs);
+  const signal = request.signal ? AbortSignal.any([request.signal, ctrl.signal]) : ctrl.signal;
   let response: Response | undefined;
   let data: any;
   let outcome = "error";
   try {
     response = await fetchNoRedirect(endpoint, { method: "POST", headers, body: payload, signal });
-    clearTimeout(timer);
     if (!response.ok) {
       const error = await response.text().catch(() => "");
-      throw new Error(`${provider} HTTP ${response.status}: ${error.slice(0, 500)}`);
+      signal.throwIfAborted();
+      throw new ModelHttpError(provider, response.status, error, response.headers.get("retry-after"));
     }
     data = await response.json();
     outcome = data?.error ? "error" : "ok";

@@ -48,6 +48,10 @@ export interface LLMRequest {
   temperature?: number;
   /** Hint: mark the stable prefix (system + tools) as cacheable. */
   cachePrefix?: boolean;
+  /** What kind of step this is (triage, tool-use, general, long-reasoning, ...); the market provider ranks by it. */
+  taskClass?: string;
+  /** What the prompt carries; the market provider sends private data only to the owner's own GPUs, secret nowhere. */
+  sensitivity?: "public" | "private" | "secret";
   signal?: AbortSignal;
 }
 
@@ -76,7 +80,7 @@ export interface Provider {
   chat(req: LLMRequest): Promise<LLMResponse>;
 }
 
-export type ProviderKind = "anthropic" | "openai" | "local";
+export type ProviderKind = "anthropic" | "openai" | "local" | "market";
 
 /** Pricing for the token meter. USD per 1M tokens. */
 export interface Pricing {
@@ -204,6 +208,9 @@ export interface DiscoveredCapability {
   description?: string;
   priceUsd: number;
   trustScore?: number;
+  catalogueScore?: number;
+  reputationBasis?: "measured" | "unobserved";
+  observations30d?: number;
   p50LatencyMs?: number;
   sourceHub?: string;
 }

@@ -191,8 +191,11 @@ export class AimarketConsumer implements EconomyConsumer {
         productId: c.product_id,
         name: c.name,
         description: c.description,
-        priceUsd: c.price_per_call_usd ?? c.routed_price_usd ?? 0,
+        priceUsd: c.routed_price_usd ?? c.price_per_call_usd ?? 0,
         trustScore: c.trust_score,
+        catalogueScore: p.score ?? c.score,
+        reputationBasis: c.reputation_basis === "measured" || c.reputation_basis === "unobserved" ? c.reputation_basis : undefined,
+        observations30d: c.observations_30d,
         p50LatencyMs: c.p50_latency_ms,
         sourceHub: c.source_hub,
       } satisfies DiscoveredCapability;

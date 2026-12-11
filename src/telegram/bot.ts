@@ -10,12 +10,14 @@ import { renderAsciiCard } from "../arena/card.js";
 import { setOwnerSink, type OwnerNote } from "../channels/owner-notify.js";
 import { MailService } from "../mail/index.js";
 import type { ProviderRouter } from "../providers/router.js";
+import type { McpPinReview } from "../mcp/pin-review.js";
+import { directClockReply } from "../tools/current-time.js";
 import { isMailCommand, TelegramMail, type MailKeyboard } from "./mail.js";
 import { purchaseCommand, isHudsonPurchaseCommand, isPurchaseInputPrompt, isPurchaseLink, TelegramDocumentRejected, TelegramPurchase, type TelegramPurchaseChannel, type TelegramPurchaseIntent, type TelegramPurchaseMerchant } from "./purchase.js";
 
 export interface TelegramBotOptions {
   token: string;
-  agent: Agent;
+  agent: Pick<Agent, "run">;
   stateDir: string;
   log: Logger;
   /** Host-configured owner ID takes precedence over a previously stored binding. */
@@ -26,6 +28,10 @@ export interface TelegramBotOptions {
   mailModels?: ProviderRouter;
   purchase?: (channel: TelegramPurchaseChannel, intent: TelegramPurchaseIntent) => Promise<void>;
   hudsonPurchase?: (channel: TelegramPurchaseChannel) => Promise<void>;
+  pins?: {
+    review(id: string): Promise<McpPinReview | undefined>;
+    apply(review: McpPinReview): Promise<"connected" | "retry" | "saved">;
+  };
 }
 
 interface TgUser { id: number; username?: string; first_name?: string }
@@ -51,6 +57,7 @@ export class TelegramBot {
   private purchase: TelegramPurchase | undefined;
   private pendingApproval: { resolve: (ok: boolean) => void; token?: string; timeout: ReturnType<typeof setTimeout> } | null = null;
   private stopped = false;
+  private pinReview?: { token: string; expires: number; review: McpPinReview };
   private readonly ownerFile: string;
   private readonly mail: TelegramMail;
   /** Per-chat prior turns so short follow-ups ("да", "проверь") keep context. */
@@ -118,6 +125,7 @@ export class TelegramBot {
     this.stopped = true;
     setOwnerSink(null);
     this.mail.clear();
+    this.pinReview = undefined;
     this.purchase?.cancel();
     // Resolve any pending sensitive-tool approval so the promise doesn't hang
     // and the agent loop can exit cleanly (M3 fix).
@@ -178,7 +186,8 @@ export class TelegramBot {
         this.o.purchase ? "\n/buy_itch to purchase the icon pack. /recover_itch to deliver an existing purchase." : "",
         this.o.hudsonPurchase ? "\n/buy_hudson to purchase one Hudson Link adult ticket." : "",
       ].join("") : "";
-      await this.send(chatId, `🛡️ ARGUS — your owner-locked agent.\nSend a task. /mail for inbox and mail setup. /flex for your 🎮 Agent Arena card. /status for state. Sensitive tools ask for /yes first.${purchaseHelp}`);
+      const pinHelp = privateChat && this.o.ownerId !== undefined && this.o.pins ? "\n/warden_review <server-id> to review changed tool definitions." : "";
+      await this.send(chatId, `🛡️ ARGUS — your owner-locked agent.\nSend a task. /mail for inbox and mail setup. /flex for your 🎮 Agent Arena card. /status for state. Sensitive tools ask for /yes first.${purchaseHelp}${pinHelp}`);
       return;
     }
     if (isMailCommand(text)) {
@@ -186,6 +195,12 @@ export class TelegramBot {
       return this.mail.command(text, (message, keyboard) => this.sendText(chatId, message, { keyboard, disableLinkPreview: true }));
     }
     if (!privateChat) return void (await this.send(chatId, "Open the private ARGUS chat for personal tasks."));
+    const review = /^\/warden_review(?:@[a-z0-9_]{5,32})?(?:\s|$)/i.test(text);
+    if (review) {
+      const id = /^\/warden_review(?:@[a-z0-9_]{5,32})?\s+([A-Za-z0-9._-]{1,64})$/i.exec(text)?.[1];
+      if (!id) return this.send(chatId, "Usage: /warden_review <server-id>");
+      return this.reviewPin(chatId, id);
+    }
     if (/^\/flex$/i.test(text)) {
       if (!this.o.arena) return void (await this.send(chatId, "Arena not available."));
       const s = await this.o.arena.stats();
@@ -198,6 +213,13 @@ export class TelegramBot {
     }
     if (this.busy) {
       await this.send(chatId, "⏳ Still working on the previous task — one at a time.");
+      return;
+    }
+
+    const clock = directClockReply(text);
+    if (clock) {
+      this.appendHistory(chatId, { role: "user", content: text }, { role: "assistant", content: clock });
+      await this.send(chatId, clock);
       return;
     }
 
@@ -232,11 +254,54 @@ export class TelegramBot {
       return;
     }
     if (this.purchase) return;
+    if (query.data.startsWith("warden:")) return this.confirmPin(chat.id, query.data);
     const approval = /^appr:([a-f0-9]{24}):(yes|no)$/.exec(query.data);
     if (approval && this.pendingApproval?.token === approval[1]) return this.resolveApproval(approval[2] === "yes");
     if (query.data.startsWith("mail:")) {
       await this.mail.action(query.data, (message, keyboard) => this.sendText(chat.id, message, { keyboard, disableLinkPreview: true }));
     }
+  }
+
+  private async reviewPin(chatId: number, id: string): Promise<void> {
+    if (this.o.ownerId === undefined || !this.o.pins || this.stopped) {
+      return this.send(chatId, "WARDEN review is unavailable in this ARGUS instance.");
+    }
+    if (this.busy) return this.send(chatId, "ARGUS is busy with another task.");
+    this.pinReview = undefined;
+    this.busy = true;
+    try {
+      const review = await this.o.pins.review(id);
+      if (!review) return this.send(chatId, `The ${id} pin already matches.`);
+      if (this.stopped) return;
+      const token = randomBytes(12).toString("hex");
+      this.pinReview = { token, review, expires: Date.now() + 300_000 };
+      await this.sendText(chatId, review.preview, {
+        disableLinkPreview: true,
+        keyboard: [[["Approve these definitions", `warden:${token}:yes`], ["Decline", `warden:${token}:no`]]],
+      });
+    } catch (error) {
+      this.pinReview = undefined;
+      await this.send(chatId, `WARDEN review unavailable. ${(error as Error).message}`);
+    } finally { this.busy = false; }
+  }
+
+  private async confirmPin(chatId: number, data: string): Promise<void> {
+    if (this.o.ownerId === undefined || !this.o.pins || this.stopped || this.busy || this.pendingApproval) return;
+    const action = /^warden:([a-f0-9]{24}):(yes|no)$/.exec(data);
+    const queued = this.pinReview;
+    if (!queued || action?.[1] !== queued.token) return;
+    this.pinReview = undefined;
+    if (Date.now() >= queued.expires) return this.send(chatId, "WARDEN review expired. Run /warden_review again.");
+    if (action[2] === "no") return this.send(chatId, "WARDEN approval declined.");
+    this.busy = true;
+    try {
+      const outcome = await this.o.pins.apply(queued.review);
+      if (outcome === "retry") return this.send(chatId, "The WARDEN review changed. Run /warden_review again to see the current definitions.");
+      await this.send(chatId, outcome === "connected" ? `Approved ${queued.review.id}. MCP tools are available.`
+        : `Saved the pin for ${queued.review.id}. MCP is still unavailable. Check the host logs.`);
+    } catch {
+      await this.send(chatId, "WARDEN approval failed. Run /warden_review again or check the host logs.");
+    } finally { this.busy = false; }
   }
 
   private async runPurchase(chatId: number, run: NonNullable<TelegramBotOptions["hudsonPurchase"]>, merchant: TelegramPurchaseMerchant, russian: boolean): Promise<void> {

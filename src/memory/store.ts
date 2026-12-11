@@ -39,7 +39,6 @@ export class JsonMemoryStore implements MemoryStore {
   private readonly dir: string;
   private episodes?: Episode[];
   private lessons?: Lesson[];
-  private pins?: PinnedServer[];
 
   constructor(dir: string) {
     this.dir = expandHome(dir);
@@ -114,12 +113,11 @@ export class JsonMemoryStore implements MemoryStore {
   }
 
   async getPin(serverId: string): Promise<PinnedServer | undefined> {
-    const all = this.load("pins", () => (this.pins ??= []));
-    return all.find((p) => p.serverId === serverId);
+    return this.read<PinnedServer>("pins.json").find((p) => p.serverId === serverId);
   }
 
   async putPin(p: PinnedServer): Promise<void> {
-    const all = this.load("pins", () => (this.pins ??= []));
+    const all = this.read<PinnedServer>("pins.json");
     const i = all.findIndex((x) => x.serverId === p.serverId);
     if (i >= 0) all[i] = p;
     else all.push(p);
@@ -127,13 +125,12 @@ export class JsonMemoryStore implements MemoryStore {
   }
 
   /** Lazily hydrate a cached array from disk on first access. */
-  private load<T>(file: "episodes" | "lessons" | "pins", get: () => T[]): T[] {
-    const cached = file === "episodes" ? this.episodes : file === "lessons" ? this.lessons : this.pins;
+  private load<T>(file: "episodes" | "lessons", get: () => T[]): T[] {
+    const cached = file === "episodes" ? this.episodes : this.lessons;
     if (cached) return cached as unknown as T[];
     const parsed = this.read<T>(`${file}.json`);
     if (file === "episodes") this.episodes = parsed as unknown as Episode[];
-    else if (file === "lessons") this.lessons = parsed as unknown as Lesson[];
-    else this.pins = parsed as unknown as PinnedServer[];
+    else this.lessons = parsed as unknown as Lesson[];
     return parsed.length ? parsed : get();
   }
 

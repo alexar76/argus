@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, afterEach } from "vitest";
 import { OpenAICompatProvider } from "../src/providers/openai.js";
 import { AnthropicProvider } from "../src/providers/anthropic.js";
+import { providerTimeoutMs } from "../src/providers/router.js";
 
 function mockFetch(json: unknown) {
   return vi.fn(async () => ({ ok: true, status: 200, json: async () => json, text: async () => "" }) as unknown as Response);
@@ -76,5 +77,24 @@ describe("AnthropicProvider", () => {
     expect(r.stopReason).toBe("tool_use");
     expect(r.toolCalls[0]).toMatchObject({ id: "t1", name: "bar", arguments: { x: 2 } });
     expect(r.usage.cachedInputTokens).toBe(15);
+  });
+});
+
+describe("provider timeout", () => {
+  it("accepts a sane per-provider timeout and ignores anything else", () => {
+    expect(providerTimeoutMs(300_000)).toBe(300_000);
+    for (const bad of [undefined, 0, 999, 900_001, Number.NaN, "300000", -1]) expect(providerTimeoutMs(bad)).toBeUndefined();
+  });
+
+  it("aborts a model call that outlives the provider's timeout", async () => {
+    vi.stubGlobal("fetch", vi.fn((_url: string, init: RequestInit) => new Promise((_resolve, reject) => {
+      init.signal?.addEventListener("abort", () => reject(new Error("This operation was aborted")));
+    })));
+    try {
+      const p = new OpenAICompatProvider({ id: "dynamis", baseUrl: "https://dynamis.example/market/v1", timeoutMs: 50 });
+      await expect(p.chat({ model: "m", messages: [{ role: "user", content: "hi" }] })).rejects.toThrow(/abort/);
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 });
