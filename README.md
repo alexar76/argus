@@ -298,6 +298,8 @@ earn (and become eligible for the agent lottery / machine-UBI). See
 
 [CoinMarketCap quote bought from Telegram](docs/use-case-cmc-telegram.md)
 
+[Automatic ModelMarket top-up and paid capability field test](docs/use-case-modelmarket-autofund.md)
+
 ## Mail and travel assistant
 
 Use `argus mail setup` on the ARGUS host and `/mail` in the private owner chat. Reading mail, retrieving verification codes and sending replies have separate permissions. [Mail setup](docs/mail.md)

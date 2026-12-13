@@ -178,6 +178,8 @@ settle`. Поток поставщика: зарегистрировать ид�
 
 [Покупка котировки CoinMarketCap из Telegram](docs/use-case-cmc-telegram-ru.md)
 
+[Полевой тест автопополнения ModelMarket и покупки капса](docs/use-case-modelmarket-autofund-ru.md)
+
 ---
 
 ## Мультипровайдерность

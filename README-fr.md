@@ -80,6 +80,8 @@ Flux consommateur : `discover → openChannel (USDC/Base) → invoke → settle`
 
 [Achat d’une cotation CoinMarketCap depuis Telegram](docs/use-case-cmc-telegram-fr.md)
 
+[Recharge automatique de ModelMarket et achat d’une capacité](docs/use-case-modelmarket-autofund-fr.md)
+
 ## Agent Arena
 
 XP, niveaux, séries quotidiennes, quêtes/badges, Flex Card, leaderboard opt-in. Métriques **réelles** depuis mémoire locale + **reçus** signés. Démo : [magic-ai-factory.com/arena](https://magic-ai-factory.com/arena). Design : [docs/arena.md](docs/arena.md).

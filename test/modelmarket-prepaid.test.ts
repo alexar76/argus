@@ -40,6 +40,7 @@ function rig(start = 0, dailyTopupUsd = "0.101") {
   let creditEligible = true;
   let allowTopup = true;
   let loseInvoke = false;
+  let baseAvailable: number | undefined;
   function signed(doc: Record<string, unknown>) {
     return { ...doc, signature: { algorithm: "ed25519", public_key: hubPublicKey,
       value: sign(null, Buffer.from(canonicalize(doc)), signer.privateKey).toString("base64") } };
@@ -61,14 +62,18 @@ function rig(start = 0, dailyTopupUsd = "0.101") {
       counters.calls++;
       expect(headers.get("Idempotency-Key")).toMatch(/^[a-f0-9-]{36}(:funded)?$/);
       captured.push(body);
-      if (balance < 0.002) return Response.json({
-        error: "payment_required", needed: 0.002, balance,
+      const needed = balance < (body.subcontract?.allowance_usd ?? 0) ? body.subcontract.allowance_usd : 0.002;
+      const available = baseAvailable ?? balance;
+      if (available < needed) return Response.json({
+        error: "payment_required", needed, balance: available,
+        ...(baseAvailable === undefined ? {} : { credit_backing: "base_usdc" }),
       }, { status: 402 });
       balance -= 0.002;
       if (loseInvoke) throw new Error("transport lost after delivery");
       return Response.json(output);
     }
-    if (path === "/account") return Response.json({ account_id: account, balance_usd: balance, status: "active" });
+    if (path === "/account") return Response.json({ account_id: account, balance_usd: balance,
+      base_available_usd: baseAvailable, status: "active" });
     if (path === "/account/topup/sponsored") {
       counters.quote++;
       expect(body).toMatchObject({ amount_usd: "0.10", max_fee_usdc: "0.001", payer: wallet.address });
@@ -100,6 +105,7 @@ function rig(start = 0, dailyTopupUsd = "0.101") {
         nonces.add(nonce);
         counters.transfer++;
         balance += 0.10024;
+        if (baseAvailable !== undefined) baseAvailable += 0.10024;
       }
       if (drop) { drop = false; throw new Error("transport lost after top-up"); }
       return Response.json({ receipt: signed({
@@ -113,6 +119,7 @@ function rig(start = 0, dailyTopupUsd = "0.101") {
   });
   const prepaid = make();
   return { prepaid, make, counters, captured, stateDir, policy, balance: (v: number) => { balance = v; },
+    baseAvailable: (v: number) => { baseAvailable = v; },
     drop: () => { drop = true; }, tamper: () => { tamper = true; }, loseInvoke: () => { loseInvoke = true; },
     rejectTopup: () => { allowTopup = false; }, ineligible: () => { creditEligible = false; },
     consumer: (extra: object = {}) => new AimarketConsumer({
@@ -141,6 +148,36 @@ describe("ModelMarket prepaid", () => {
     await expect(r.make().invoke(call)).rejects.toThrow("daily top-up limit");
     expect(r.counters.transfer).toBe(1);
     expect(r.counters.quote).toBe(1);
+  });
+
+  it("funds an allowance refusal within the combined purchase ceiling", async () => {
+    const r = rig();
+    const withAllowance = { ...call, subcontract: { allowance_usd: 0.008, max_depth: 1 } };
+    expect((await r.prepaid.invoke(withAllowance)).status).toBe(200);
+    expect(r.captured).toEqual([withAllowance, withAllowance]);
+    expect(r.counters.transfer).toBe(1);
+    await expect(r.prepaid.invoke({ ...call, subcontract: { allowance_usd: 0.009 } }))
+      .rejects.toThrow("exceeds the prepaid call limit");
+    expect(r.counters.calls).toBe(2);
+  });
+
+  it("recharges the Base-backed balance when a purchase cannot spend a grant", async () => {
+    const r = rig(0.10);
+    r.baseAvailable(0);
+    expect((await r.prepaid.invoke(call)).status).toBe(200);
+    expect(r.counters).toEqual({ calls: 2, quote: 1, redemption: 1, transfer: 1 });
+  });
+
+  it("allows three full authorizations under 0.303 USDC and refuses a fourth", async () => {
+    const r = rig(0, "0.303");
+    for (let i = 0; i < 3; i++) {
+      r.balance(0);
+      expect((await r.make().invoke(call)).status).toBe(200);
+    }
+    r.balance(0);
+    await expect(r.make().invoke(call)).rejects.toThrow("daily top-up limit");
+    expect(r.counters.transfer).toBe(3);
+    expect(r.counters.quote).toBe(3);
   });
 
   it("resumes a durable authorization after losing the top-up response", async () => {

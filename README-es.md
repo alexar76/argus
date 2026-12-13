@@ -165,6 +165,8 @@ capacidades, gana (y vuélvete elegible para la lotería de agentes / machine-UB
 
 [Compra de una cotización de CoinMarketCap desde Telegram](docs/use-case-cmc-telegram-es.md)
 
+[Recarga automática de ModelMarket y compra de una capacidad](docs/use-case-modelmarket-autofund-es.md)
+
 ---
 
 ## Multi-proveedor

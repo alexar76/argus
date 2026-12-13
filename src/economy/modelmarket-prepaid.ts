@@ -155,29 +155,37 @@ export class ModelMarketPrepaid {
   }
 
   async invoke(body: Record<string, unknown>) {
+    const rootCeiling = responseMicroUsdc(body.max_price_usd);
+    const allowanceCeiling = body.subcontract === undefined ? 0
+      : responseMicroUsdc(z.object({ allowance_usd: z.number() }).parse(body.subcontract).allowance_usd);
+    if (rootCeiling === undefined || allowanceCeiling === undefined ||
+        rootCeiling + allowanceCeiling > Math.round(this.maxCallUsd * 1_000_000)) {
+      throw new Error("ModelMarket purchase exceeds the prepaid call limit");
+    }
+    const ceiling = rootCeiling + allowanceCeiling;
     const requestId = randomUUID();
     const result = await this.request("/invoke", body, 60_000, requestId);
     const needed = responseMicroUsdc(result.body.needed);
     const balance = responseMicroUsdc(result.body.balance);
-    const ceiling = responseMicroUsdc(body.max_price_usd);
     // Only the hub's authenticated, pre-execution insufficient-credit reply can
     // cause a refill and a single retry. A timeout may already have charged.
     if (result.status !== 402 || result.body.error !== "payment_required" || needed === undefined ||
-        balance === undefined || ceiling === undefined || needed <= balance || needed > ceiling ||
+        balance === undefined || needed <= balance || needed > ceiling ||
         !this.wallet || this.dailyUnits === 0) return result;
-    await this.ensureFunds(needed);
+    // The failed hold may be for either part. A retry must be able to reserve both.
+    await this.ensureFunds(allowanceCeiling > 0 ? ceiling : needed, result.body.credit_backing === "base_usdc");
     // The hub retains the original 402 for the original idempotency key.
     return this.request("/invoke", body, 60_000, requestId + ":funded");
   }
 
-  private ensureFunds(needed: number): Promise<void> {
-    this.funding ??= this.fund(needed).finally(() => { this.funding = undefined; });
+  private ensureFunds(needed: number, baseOnly: boolean): Promise<void> {
+    this.funding ??= this.fund(needed, baseOnly).finally(() => { this.funding = undefined; });
     return this.funding;
   }
 
-  private async account(): Promise<{ id: string; balanceUnits: number }> {
+  private async account(baseOnly: boolean): Promise<{ id: string; balanceUnits: number }> {
     const response = await this.request("/account");
-    const balanceUnits = responseMicroUsdc(response.body.balance_usd);
+    const balanceUnits = responseMicroUsdc(baseOnly ? response.body.base_available_usd : response.body.balance_usd);
     if (response.status !== 200 || balanceUnits === undefined || response.body.status !== "active")
       throw new Error("ModelMarket prepaid account unavailable");
     return { id: accountId.parse(response.body.account_id), balanceUnits };
@@ -256,8 +264,8 @@ export class ModelMarketPrepaid {
     throw new Error(`ModelMarket top-up pending (${record.quoteNonce}); retry the same authorization`);
   }
 
-  private async fund(needed: number): Promise<void> {
-    const acct = await this.account();
+  private async fund(needed: number, baseOnly: boolean): Promise<void> {
+    const acct = await this.account(baseOnly);
     if (acct.balanceUnits >= needed) return;
     mkdirSync(this.journal, { recursive: true, mode: 0o700 });
     const files = readdirSync(this.journal).filter((file) => /^\d{12}\.funding$/.test(file)).sort();
@@ -283,7 +291,7 @@ export class ModelMarketPrepaid {
     }
     if (reserved + this.topupUnits + this.maxFeeUnits > this.dailyUnits)
       throw new Error("ModelMarket daily top-up limit reached");
-    if ((await this.account()).balanceUnits >= needed) return;
+    if ((await this.account(baseOnly)).balanceUnits >= needed) return;
     const next = join(this.journal, `${String(files.length + 1).padStart(12, "0")}.funding`);
     const prepared = await this.prepare(acct.id);
     // Publish a fully fsynced journal row exactly once across all processes.

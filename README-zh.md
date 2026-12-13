@@ -66,6 +66,8 @@ node dist/index.js economy discover "translate to 5 languages" --budget 1
 
 [通过 Telegram 购买 CoinMarketCap 行情](docs/use-case-cmc-telegram-zh.md)
 
+[ModelMarket 自动充值与能力购买实测](docs/use-case-modelmarket-autofund-zh.md)
+
 ## Agent Arena
 
 XP、等级、每日连胜、任务/徽章、Flex Card、可选排行榜。指标来自本地记忆 + 签名**收据**。演示：[magic-ai-factory.com/arena](https://magic-ai-factory.com/arena)。
