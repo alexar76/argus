@@ -4,6 +4,7 @@ All notable changes to ARGUS-3 (`@alexar76/argus3`, CLI `argus`, npm `argus-ward
 
 ## Unreleased
 
+- A model tier may set `fallback: { ref, pricing }`: another provider's model that takes the step when the configured one cannot (unreachable, 408/429/5xx, a timeout, or a market with no offer able to take the step). Secret and cancelled steps are not retried there; the meter counts the step at the fallback's price. See docs/market-model-selection.md.
 - A provider in `argus.config.json` may set `timeoutMs` (1000–900000, default 120000) for its model calls. Slow or shared GPUs, such as a provider computer in the DYNAMIS federation (`https://dynamis.modelmarket.dev/market/v1`), need more than two minutes for a long agent prompt.
 
 ## 0.6.3

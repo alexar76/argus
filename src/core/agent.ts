@@ -373,7 +373,7 @@ export class Agent {
           cachePrefix: true,
           signal,
         }, { approveMarket });
-        budget.record(res.usage, modelPricing);
+        budget.record(res.usage, res.servedBy ? res.servedBy.pricing : modelPricing);
         if (modelRemote) audit.egress += 1; // off-box network egress to the model provider
         log.debug(budget.format());
 

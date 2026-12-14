@@ -71,6 +71,17 @@ export interface ModelConfig {
     /** Trusted DYNAMIS provider catalogue URL for the active context of a loaded model. */
     contextUrl?: string;
   };
+  /**
+   * A model on another provider that takes a step this one cannot: its engine or relay is unreachable, it answers
+   * 408/429/5xx or times out, or (for a market provider) no offer can take the step. Never used for a step marked
+   * secret, and not after the caller aborted. The step's data goes to that provider, so name one you trust with it.
+   */
+  fallback?: {
+    /** "providerId/model", e.g. "deepseek/deepseek-flash". */
+    ref: string;
+    /** USD per 1M tokens of the fallback model, for the token meter. */
+    pricing?: Pricing;
+  };
   /** USD per 1M tokens — drives the token meter. Edit for your real rates. */
   pricing?: Pricing;
   maxTokens?: number;

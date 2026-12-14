@@ -6,6 +6,7 @@ import { OpenAICompatProvider } from "./openai.js";
 import { MarketProvider } from "./market.js";
 import { OutcomeLedger } from "./model-outcomes.js";
 import { chatWithLocalFallback } from "./local-fallback.js";
+import { chatWithModelFallback } from "./model-fallback.js";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
@@ -187,17 +188,20 @@ export class ProviderRouter {
     const { provider, modelId, model } = resolved;
     const taskClass = req.taskClass ?? tierTaskClass(tier, Boolean(req.tools?.length));
     const call = { ...req, model: modelId, maxTokens: req.maxTokens ?? model.maxTokens, taskClass };
-    try {
-      return await chatWithLocalFallback(provider, call, model.localFallback, this.providers, this.log);
-    } catch (err) {
-      // The default config names a local engine (Ollama) that may not be running. Nothing listening = no model
-      // connected: go to the market instead of failing the task.
-      if (this.fallback && provider !== this.fallback && provider.kind === "local" && ProviderRouter.unreachable(err)) {
-        if (!this.marketAllowed() && !(await this.askMarket(opts))) throw new MarketConsentNeeded(this.fallbackUrl);
-        this.log.info(`${provider.id} is not running; using the DYNAMIS market for this step`);
-        return this.fallback.chat({ ...call, model: "auto" });
+    // model.fallback (another provider's model) takes the step when this one cannot; see model-fallback.ts.
+    return chatWithModelFallback(provider, call, model.fallback, this.providers, this.log, async () => {
+      try {
+        return await chatWithLocalFallback(provider, call, model.localFallback, this.providers, this.log);
+      } catch (err) {
+        // The default config names a local engine (Ollama) that may not be running. Nothing listening = no model
+        // connected: go to the market instead of failing the task.
+        if (this.fallback && provider !== this.fallback && provider.kind === "local" && ProviderRouter.unreachable(err)) {
+          if (!this.marketAllowed() && !(await this.askMarket(opts))) throw new MarketConsentNeeded(this.fallbackUrl);
+          this.log.info(`${provider.id} is not running; using the DYNAMIS market for this step`);
+          return this.fallback.chat({ ...call, model: "auto" });
+        }
+        throw err;
       }
-      throw err;
-    }
+    });
   }
 }

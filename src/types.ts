@@ -70,6 +70,8 @@ export interface LLMResponse {
   usage: Usage;
   stopReason: StopReason;
   model: string;
+  /** Set when a fallback model answered: its provider/model ref and pricing, so the meter counts what was used. */
+  servedBy?: { ref: string; pricing?: Pricing };
 }
 
 export interface Provider {

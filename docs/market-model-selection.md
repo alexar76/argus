@@ -20,6 +20,27 @@ On 2026-12-11, both trusted providers were available. Using the deployed ARGUS r
 
 Release `43187afbb` updated the Dynamis relay on competing-lab and ARGUS on attested. The ARGUS image kept its existing core agent and applied the clock prompt change to it. The separate main-branch changes to prompt sanitization, external DYNAMIS consent and resolved-model pricing were left out of this overlay pending a coordinated ARGUS release and external-provider approval checks.
 
+### When DYNAMIS cannot take a step: `models.<tier>.fallback`
+
+A tier may name a model on another provider for steps the market cannot take:
+
+```json
+"core": {
+  "ref": "dynamis-trusted/auto",
+  "maxTokens": 4096,
+  "fallback": { "ref": "deepseek/deepseek-flash", "pricing": { "inputPerM": 0.3, "cachedInputPerM": 0.006, "outputPerM": 1.2 } }
+}
+```
+
+The fallback runs when every eligible offer failed or none could take the step: the relay or the provider is
+unreachable, the answer is 408, 429 or 5xx, the attempt timed out, or no offer qualifies (for example no loaded model
+supports function calling for a tool step). A 4xx such as 400 or 401 is not retried there. A step marked `secret` never
+goes to the fallback, and neither does a step the caller cancelled. The fallback provider receives the whole step,
+including the conversation and tool results, so `market.sensitivity` no longer keeps that step on the owner's GPUs.
+The log names the fallback with the reason, and the token meter counts the step at the fallback's `pricing`.
+The prices above are DeepSeek's peak rates for `deepseek-flash` as listed on 2026-12-14 (off-peak is half); check
+https://api-docs.deepseek.com/quick_start/pricing before copying them.
+
 ## Broader market design
 
 The sections below describe the design from 2026-12-10, including proposed capabilities beyond the trusted DYNAMIS implementation above.
