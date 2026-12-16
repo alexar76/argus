@@ -54,9 +54,70 @@ describe("hard filters", () => {
   });
 
   it("refuse an offer that cannot finish before the deadline", () => {
-    const r = rankOffers([offer({ loaded: false, contextLength: 131072 })], step({ promptTokens: 40_000, deadlineMs: 60_000 }), new OutcomeLedger(dir()));
+    const measured = offer({ loaded: false, contextLength: 131072, prefillTokPerSec: 200 });
+    const r = rankOffers([measured], step({ promptTokens: 40_000, deadlineMs: 60_000 }), new OutcomeLedger(dir()));
     expect(r.ranked).toHaveLength(0);
-    expect(r.refused[0].reason).toMatch(/^expected \d+ s > deadline 60 s/);
+    expect(r.refused[0].reason).toMatch(/^expected \d+ s > deadline 60 s$/);
+  });
+});
+
+describe("first try of an offer whose speed is only guessed", () => {
+  // 2026-12-15: a 17k-token step was guessed at 250 s on the RTX 4060 laptop, which answered it in 15 s.
+  const big = step({ promptTokens: 40_000, deadlineMs: 60_000, needsTools: true, taskClass: "tool-use" });
+  const unmeasured = (over: Partial<Offer> = {}) => offer({ contextLength: 131072, ...over });
+
+  it("tries it with the whole deadline when nothing else qualifies", () => {
+    const r = rankOffers([unmeasured()], big, new OutcomeLedger(dir()));
+    expect(r.ranked).toHaveLength(1);
+    expect(r.ranked[0]).toMatchObject({ trial: true, expectedSeconds: 60 });
+    expect(r.refused).toHaveLength(0);
+  });
+
+  it("leaves it out while a measured or fitting offer exists", () => {
+    const fits = offer({ provider: "p2", contextLength: 131072, prefillTokPerSec: 5_000 });
+    const r = rankOffers([unmeasured(), fits], big, new OutcomeLedger(dir()));
+    expect(r.ranked.map((s) => [s.offer.provider, Boolean(s.trial)])).toEqual([["p2", false]]);
+    expect(r.refused[0].reason).toMatch(/^expected \d+ s > deadline 60 s \(speed guessed; tried only when nothing else fits\)$/);
+  });
+
+  it("tries one per step, the fastest guess first", () => {
+    const r = rankOffers([unmeasured({ provider: "p27", model: "qwen3.8-27b" }), unmeasured({ provider: "p9", model: "qwen3.5-9b" })],
+      big, new OutcomeLedger(dir()));
+    expect(r.ranked.map((s) => s.offer.provider)).toEqual(["p9"]);
+    expect(r.refused.map((x) => x.offer.provider)).toEqual(["p27"]);
+  });
+
+  it("does not try again for six hours after a failed try, and judges by measurement after a finished one", () => {
+    const now = Date.parse("2026-12-16T12:00:00Z");
+    const failed = new OutcomeLedger(dir());
+    failed.add({ at: "2026-12-16T11:00:00Z", provider: "p1", model: "qwen2.5-7b-instruct", taskClass: "tool-use",
+      promptTokens: 40_000, outputTokens: 0, seconds: 60, ok: false, reason: "timeout" });
+    expect(rankOffers([unmeasured()], big, failed, { now }).ranked).toHaveLength(0);
+    expect(rankOffers([unmeasured()], big, failed, { now: now + 6 * 3_600_000 }).ranked[0]?.trial).toBe(true);
+    const finished = new OutcomeLedger(dir());
+    finished.add({ at: "2026-12-16T11:00:00Z", provider: "p1", model: "qwen2.5-7b-instruct", taskClass: "tool-use",
+      promptTokens: 17_065, outputTokens: 4, seconds: 15, ok: true, reason: "structural" });
+    const r = rankOffers([unmeasured()], big, finished, { now });
+    expect(r.ranked[0]!.trial).toBeUndefined();
+    expect(r.ranked[0]!.expectedSeconds).toBeLessThan(60);
+  });
+
+  it("makes one try per step even when the first try fails and the market is read again", async () => {
+    const fetchMock = vi.fn(async () => new Response("offline", { status: 503 }));
+    vi.stubGlobal("fetch", fetchMock);
+    const ledger = new OutcomeLedger(dir());
+    const second = unmeasured({ provider: "p2", baseUrl: "https://dynamis.example/p/p2/v1" });
+    const market = new MarketProvider({ id: "market", baseUrl: "https://dynamis.example", ledger, log, timeoutMs: 60_000,
+      market: { managedTrust: true }, fetchOffers: async () => [unmeasured({ own: true }), { ...second, own: true }] });
+    const task = { model: "auto", maxTokens: 30, messages: [{ role: "user" as const, content: "word ".repeat(32_000) }],
+      tools: [{ name: "calc", description: "add", inputSchema: { type: "object", properties: {} } }] };
+    await expect(market.chat(task as any)).rejects.toThrow("HTTP 503");
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    // The next step skips the computer that just failed its try and tries the other one.
+    await expect(market.chat(task as any)).rejects.toThrow("HTTP 503");
+    expect(fetchMock.mock.calls.map(([url]) => String(url))).toEqual([
+      "https://dynamis.example/p/p1/v1/chat/completions", "https://dynamis.example/p/p2/v1/chat/completions",
+    ]);
   });
 });
 

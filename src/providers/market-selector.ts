@@ -61,6 +61,8 @@ export interface Scored {
   expectedSeconds: number;
   expectedUsd: number;
   explored: boolean;
+  /** A first try of an offer whose speed is only guessed and whose guess misses the deadline (see rankOffers). */
+  trial?: boolean;
 }
 
 /** Steps whose answer is a word or a line: a reasoning model may spend the whole budget thinking and return nothing. */
@@ -112,6 +114,18 @@ export function expectedUsd(offer: Offer, step: Step): number {
 
 const COOL_DOWN_MS = 30 * 60_000;
 
+/** After a failed first try, an unmeasured offer is not tried again for this long. */
+const TRIAL_COOL_DOWN_MS = 6 * 60 * 60_000;
+
+/**
+ * The prompt time of this offer is a guess from the model's size: neither ARGUS (calls of 1000+ prompt tokens that
+ * finished) nor the provider measured it. The guess is calibrated on one 7B Mac and can miss by an order of magnitude:
+ * on 2026-12-15 it said 250 s for a 17k-token step that the RTX 4060 laptop answered in 15 s.
+ */
+export function speedUnmeasured(offer: Offer, rec: Record_): boolean {
+  return rec.secPerKPrompt === null && !offer.prefillTokPerSec;
+}
+
 /** Why an offer may not take this step, or null when it may. */
 export function refusal(offer: Offer, step: Step, provRec: Record_, lastFailureAt: number, now: number): string | null {
   if (offer.kind !== "chat") return "not a chat model";
@@ -143,16 +157,23 @@ export function rankOffers(offers: Offer[], step: Step, ledger: OutcomeLedger, o
   const w = weightsFor(step.taskClass);
   const refused: Ranking["refused"] = [];
   const scored: Scored[] = [];
+  // Offers refused only on a guessed speed. Refusing them for good meant ARGUS never measured them: on 2026-12-15 both
+  // of the owner's GPUs were refused on a 250-290 s guess for every tool step, which one of them answers in 15 s.
+  const trials: { offer: Offer; secs: number; reason: string }[] = [];
   for (const offer of offers) {
     const provRec = ledger.forProvider(offer.provider, offer.model);
-    const why = refusal(offer, step, provRec, ledger.lastFailureAt(offer.provider), now);
+    const lastFailureAt = ledger.lastFailureAt(offer.provider);
+    const why = refusal(offer, step, provRec, lastFailureAt, now);
     if (why) {
       refused.push({ offer, reason: why });
       continue;
     }
     const secs = expectedSeconds(offer, step, provRec);
     if (secs * 1000 > step.deadlineMs) {
-      refused.push({ offer, reason: `expected ${Math.round(secs)} s > deadline ${Math.round(step.deadlineMs / 1000)} s` });
+      const reason = `expected ${Math.round(secs)} s > deadline ${Math.round(step.deadlineMs / 1000)} s`;
+      const triedLately = provRec.lastFailures > 0 && now - lastFailureAt < TRIAL_COOL_DOWN_MS;
+      if (speedUnmeasured(offer, provRec) && !triedLately) trials.push({ offer, secs, reason });
+      else refused.push({ offer, reason });
       continue;
     }
     const modelRec = ledger.forModel(offer.model, step.taskClass);
@@ -189,5 +210,18 @@ export function rankOffers(offers: Offer[], step: Step, ledger: OutcomeLedger, o
       }
     }
   }
+
+  // When nothing qualifies, one offer refused only on a guessed speed gets a first try with the whole deadline: the
+  // fastest guess first. Its outcome goes into the ledger, so the next step is chosen on a measurement. One trial per
+  // step keeps the worst case to one deadline before the caller's fallback; a failed trial waits TRIAL_COOL_DOWN_MS.
+  trials.sort((a, b) => a.secs - b.secs);
+  const first = scored.length ? undefined : trials.shift();
+  if (first) {
+    scored.push({
+      offer: first.offer, score: 0, parts: { quality: 0, speed: 0, reliability: 0, trust: 0, cost: 0 },
+      expectedSeconds: step.deadlineMs / 1000, expectedUsd: expectedUsd(first.offer, step), explored: false, trial: true,
+    });
+  }
+  for (const t of trials) refused.push({ offer: t.offer, reason: `${t.reason} (speed guessed; tried only when nothing else fits)` });
   return { ranked: scored, refused };
 }

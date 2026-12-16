@@ -188,6 +188,8 @@ export class MarketProvider implements Provider {
     const tried = new Set<string>();
     const transient = new Map<string, number>();
     const key = (o: Offer) => `${o.provider}|${o.model}`;
+    // At most one first try of an unmeasured offer per step (market-selector.ts rankOffers): a failed one costs a deadline.
+    let trialUsed = false;
     const rank = async (fresh: boolean, retry = false) => {
       req.signal?.throwIfAborted();
       let offers = (await this.currentOffers(fresh)).filter((o) => retry ? transient.has(key(o)) : !tried.has(key(o)));
@@ -204,6 +206,7 @@ export class MarketProvider implements Provider {
         ranking.ranked.sort((a, b) =>
           (a.offer.priority ?? 1000) - (b.offer.priority ?? 1000) || currentScore(b) - currentScore(a));
       }
+      if (trialUsed) ranking.ranked = ranking.ranked.filter((c) => !c.trial);
       return ranking;
     };
     let { ranked, refused } = await rank(false);
@@ -236,6 +239,7 @@ export class MarketProvider implements Provider {
       const choice = ranked.shift()!;
       const o = choice.offer;
       tried.add(key(o));
+      if (choice.trial) trialUsed = true;
       const provider = new OpenAICompatProvider({
         id: `market:${o.provider}`, kind: "openai", baseUrl: o.baseUrl, usageSink: this.opts.usageSink,
         apiKey: market.managedTrust && o.own ? process.env.ARGUS_DYNAMIS_TRUSTED_INFERENCE_TOKEN?.trim() : undefined,
@@ -250,7 +254,7 @@ export class MarketProvider implements Provider {
           at: new Date().toISOString(), ...base, promptTokens: res.usage.inputTokens || step.promptTokens,
           outputTokens: res.usage.outputTokens, seconds: (Date.now() - started) / 1000, ok: judged.ok, reason: judged.reason,
         });
-        this.opts.log.info(`market: ${o.model} on ${o.providerName}${choice.explored ? " (exploring)" : ""}, score ${choice.score.toFixed(2)}, ${judged.ok ? "ok" : judged.reason}`);
+        this.opts.log.info(`market: ${o.model} on ${o.providerName}${choice.explored ? " (exploring)" : ""}${choice.trial ? " (first try: its speed was only guessed)" : ""}, score ${choice.score.toFixed(2)}, ${judged.ok ? "ok" : judged.reason}`);
         if (judged.ok) return res;
         lastErr = new Error(`market: ${o.model} on ${o.providerName}: ${judged.reason}`);
       } catch (err) {

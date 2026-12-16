@@ -83,6 +83,15 @@ Nothing below is traded against a lower price.
    - When the owner set a jurisdiction list, the provider's region is on it.
 5. **Can finish in time.** Expected time = prompt tokens ÷ prefill speed + output tokens ÷ generation speed + queue. It must fit the deadline. ARGUS's long agent prompt took over 5 minutes on a 27B model on the pilot Mac; the filter has to know that before the call, not after.
 
+   **A guess is not a measurement.** When neither ARGUS's ledger (finished calls of 1000+ prompt tokens) nor the
+   provider gives a prefill speed, the speed is guessed from the model's size, calibrated on one 7B Mac. That guess can
+   miss by an order of magnitude: on 2026-12-15 it put a 17,065-token tool step at 250 s on the owner's RTX 4060 laptop,
+   which answered it in 15 s. An offer refused only on such a guess is therefore not refused for good. When no other
+   offer qualifies, the one with the fastest guess gets a first try with the whole deadline (logged as "first try: its
+   speed was only guessed"). Its result goes into the ledger, so the next step is judged on a measurement. One try per
+   step, so the worst case is one deadline before the tier's `fallback`. After a failed try, that provider and model are
+   not tried this way again for six hours.
+
 ## 3. The score: what decides among the offers that qualify
 
 ```
