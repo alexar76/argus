@@ -59,7 +59,7 @@
     "access": "public"
   },
   "dependencies": {
-    "@aimarket/warden": "0.43.0",
+    "@aimarket/warden": "0.43.5",
     "@modelcontextprotocol/sdk": "^1.12.0",
     "@noble/post-quantum": "^0.7.1",
     "@x402/core": "2.30.0+aimarket.zod4.1",
