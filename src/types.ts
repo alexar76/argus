@@ -119,6 +119,8 @@ export interface ToolContext {
   signal?: AbortSignal;
   /** True when the user has approved this specific sensitive call. */
   approved?: boolean;
+  /** Approval for a private-context call covers that exact destination. */
+  privateEgress?: boolean;
   log: Logger;
 }
 

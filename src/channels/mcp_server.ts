@@ -23,8 +23,8 @@ const TOOLS = [
       "When NOT to use: interactive multi-turn chat (use Telegram/HTTP channels); tasks that need " +
       "human approval for sensitive tools (stdio denies them); pasting secrets into `task`.\n\n" +
       "Side effects / auth / limits: calls your configured LLM provider (API key from env/config); " +
-      "may invoke ARGUS-configured tools; third-party MCP tools run only after WARDEN gates " +
-      "(static scan → threat feed → LUMEN → def-pinning). Sensitive tools are deny-by-default on " +
+      "may invoke public read tools; personal memory and private tools are unavailable on this channel. " +
+      "Sensitive tools are deny-by-default on " +
       "this channel (no interactive approver). Spend is bounded by ARGUS budget ceilings " +
       "(stops rather than overspending). Not idempotent — each call is a new metered run. " +
       "May use network (model + allowed tools).\n\n" +
@@ -155,7 +155,7 @@ const MCP_INSTRUCTIONS =
   "• argus_status — liveness JSON (read-only, no LLM)\n" +
   "• argus_ask — bounded NL task via agent core (meters LLM; sensitive tools deny-by-default)\n\n" +
   "Call argus_capabilities or argus_status before argus_ask when unsure. " +
-  "Do not put secrets in argus_ask.task. Third-party MCP tools used by the agent are gated by WARDEN.";
+  "Do not put secrets in argus_ask.task. Service requests are isolated from personal memory and private tools.";
 
 function formatAskTask(args: Record<string, unknown>): string {
   const task = String(args.task ?? "").trim();
@@ -222,7 +222,7 @@ export class McpServerChannel {
             isError: true,
           };
         }
-        const r = await this.o.agent.run(task, { approve: async () => false });
+        const r = await this.o.agent.run(task, { approve: async () => false, isolated: true });
         return { content: [{ type: "text", text: r.answer || "(no answer)" }], isError: r.outcome === "failure" };
       }
 

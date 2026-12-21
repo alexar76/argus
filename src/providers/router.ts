@@ -182,10 +182,13 @@ export class ProviderRouter {
     try {
       resolved = this.resolveTier(tier);
     } catch (err) {
-      if (!(err instanceof MarketConsentNeeded) || !(await this.askMarket(opts))) throw err;
+      if (req.sensitivity === "secret" || !(err instanceof MarketConsentNeeded) || !(await this.askMarket(opts))) throw err;
       resolved = this.resolveTier(tier);
     }
     const { provider, modelId, model } = resolved;
+    if (req.sensitivity === "secret" && provider.kind !== "local") {
+      throw new Error("Secret context requires a configured local model");
+    }
     const taskClass = req.taskClass ?? tierTaskClass(tier, Boolean(req.tools?.length));
     const call = { ...req, model: modelId, maxTokens: req.maxTokens ?? model.maxTokens, taskClass };
     // model.fallback (another provider's model) takes the step when this one cannot; see model-fallback.ts.
@@ -195,7 +198,7 @@ export class ProviderRouter {
       } catch (err) {
         // The default config names a local engine (Ollama) that may not be running. Nothing listening = no model
         // connected: go to the market instead of failing the task.
-        if (this.fallback && provider !== this.fallback && provider.kind === "local" && ProviderRouter.unreachable(err)) {
+        if (req.sensitivity !== "secret" && this.fallback && provider !== this.fallback && provider.kind === "local" && ProviderRouter.unreachable(err)) {
           if (!this.marketAllowed() && !(await this.askMarket(opts))) throw new MarketConsentNeeded(this.fallbackUrl);
           this.log.info(`${provider.id} is not running; using the DYNAMIS market for this step`);
           return this.fallback.chat({ ...call, model: "auto" });

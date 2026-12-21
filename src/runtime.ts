@@ -292,6 +292,7 @@ export class Runtime {
       chat: async (prompt) => {
         const res = await this.router.chat("triage", {
           messages: [{ role: "user", content: prompt }],
+          sensitivity: this.config.market?.sensitivity === "secret" ? "secret" : "private",
           maxTokens: 16,
         });
         return res.content;

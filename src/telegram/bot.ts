@@ -74,7 +74,7 @@ export class TelegramBot {
   approver = async (req: ApprovalRequest): Promise<boolean> => {
     if (this.ownerId == null || this.pendingApproval || this.purchase || this.stopped) return false;
     const where = req.server ? ` (server ${req.server})` : "";
-    const exact = requiresExactApproval(req.tool);
+    const exact = req.exact === true || requiresExactApproval(req.tool);
     const raw = renderApprovalArgs(req.args);
     if (exact && raw.length > MAX_EXACT_APPROVAL_LENGTH) return false;
     const token = exact ? randomBytes(12).toString("hex") : undefined;

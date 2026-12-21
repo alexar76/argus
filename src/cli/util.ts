@@ -41,7 +41,7 @@ export function safeWrite(dest: string, data: string, stateDir: string): void {
 
 export function makeApprover(autoYes: boolean) {
   return async (req: ApprovalRequest): Promise<boolean> => {
-    const exact = requiresExactApproval(req.tool);
+    const exact = req.exact === true || requiresExactApproval(req.tool);
     if (autoYes && !exact) return true;
     if (!stdin.isTTY) return false;
     const preview = exact ? renderApprovalArgs(req.args) : "";

@@ -43,6 +43,7 @@ export function estimateTokens(messages: Message[], system?: string): number {
 export interface CompactOptions {
   /** Compact when the estimate exceeds this many tokens. */
   thresholdTokens?: number;
+  sensitivity?: "public" | "private" | "secret";
   /** Always keep this many of the most recent messages verbatim. */
   keepLast?: number;
 }
@@ -83,6 +84,7 @@ export async function compact(
     const res = await router.chat("triage", {
       system: "You compress agent transcripts. Output a terse factual summary preserving decisions, findings, file paths, and open threads. No preamble.",
       messages: [{ role: "user", content: `Summarise the earlier conversation:\n\n${transcript}` }],
+      sensitivity: opts.sensitivity ?? "private",
       maxTokens: 512,
       temperature: 0,
     });

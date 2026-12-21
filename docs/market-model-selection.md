@@ -35,8 +35,11 @@ A tier may name a model on another provider for steps the market cannot take:
 The fallback runs when every eligible offer failed or none could take the step: the relay or the provider is
 unreachable, the answer is 408, 429 or 5xx, the attempt timed out, or no offer qualifies (for example no loaded model
 supports function calling for a tool step). A 4xx such as 400 or 401 is not retried there. A step marked `secret` never
-goes to the fallback, and neither does a step the caller cancelled. The fallback provider receives the whole step,
-including the conversation and tool results, so `market.sensitivity` no longer keeps that step on the owner's GPUs.
+goes to the fallback, and neither does a step the caller cancelled. A `private` step can fall back to a configured local
+model or a market that enforces ownership; automatic fallback to a separate remote API is refused. The fallback receives
+the conversation and tool results, so classification is carried across every step. Personal tasks default to `private`; an explicitly configured public task can use public research without additional
+approval. Owner memory, history and private tool output always raise the classification to `private`. Transfers through tools then require exact owner approval. Hosted HTTP
+and stdio requests use an isolated public-read tool set without access to the owner's memory or history.
 The log names the fallback with the reason, and the token meter counts the step at the fallback's `pricing`.
 The prices above are DeepSeek's peak rates for `deepseek-flash` as listed on 2026-12-14 (off-peak is half); check
 https://api-docs.deepseek.com/quick_start/pricing before copying them.

@@ -38,6 +38,10 @@ export async function chatWithModelFallback(
     }
     const secondary = providers.get(target.provider);
     if (!secondary || secondary === primary) throw error;
+    // A privately classified step may stay on an owner-controlled local model
+    // or a marketplace that enforces ownership; it must not silently escape
+    // to a separate remote API when the selected provider fails.
+    if (request.sensitivity === "private" && secondary.kind !== "local" && secondary.kind !== "market") throw error;
     log.warn(`${primary.id} could not take this step (${(error as Error).message.slice(0, 200)}); using ${fallback.ref}`);
     const res = await secondary.chat({ ...request, model: target.model });
     return { ...res, servedBy: { ref: fallback.ref, pricing: fallback.pricing } };

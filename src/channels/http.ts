@@ -204,7 +204,7 @@ export class HttpChannel {
         }
         if (!task) return json(res, 400, { error: "missing 'task'" });
         if (task.length > 32_000) return json(res, 413, { error: "task too long (max 32000 chars)" });
-        const result = await this.o.agent.run(task, { approve: this.o.approve ?? (async () => false) });
+        const result = await this.o.agent.run(task, { approve: this.o.approve ?? (async () => false), isolated: true });
         // Provider primitive (G2): a verifiable receipt that THIS request→answer was
         // served by this provider. Settlement (when priced) rides the AIMarket escrow.
         const receipt = buildServingReceipt(

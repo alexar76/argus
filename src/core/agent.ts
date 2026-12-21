@@ -22,6 +22,20 @@ export interface ApprovalRequest {
   tool: string;
   server?: string;
   args: Record<string, unknown>;
+  /** Confidential-context egress requires the full argument preview. */
+  exact?: boolean;
+}
+
+type Sensitivity = "public" | "private" | "secret";
+
+// Only these built-ins can be used by a caller of the hosted or stdio service.
+// A bridge cannot become public merely by choosing the same tool name.
+const PUBLIC_READ_TOOLS = new Set(["current_datetime", "web_fetch", "web_search", "hub_discover", "oracle_call", "oracle_random", "esim_offers", "travel_resy_link"]);
+function isPublicRead(tool: Tool): boolean {
+  return tool.source.kind === "builtin" && PUBLIC_READ_TOOLS.has(tool.def.name);
+}
+function isLocalRead(tool: Tool): boolean {
+  return tool.source.kind === "builtin" && ["recall_memory", "current_datetime"].includes(tool.def.name);
 }
 
 export type ApproveFn = (req: ApprovalRequest) => Promise<boolean>;
@@ -236,7 +250,7 @@ export class Agent {
 
   async run(
     task: string,
-    opts?: { signal?: AbortSignal; approve?: ApproveFn; history?: ChatTurn[] },
+    opts?: { signal?: AbortSignal; approve?: ApproveFn; history?: ChatTurn[]; isolated?: boolean },
   ): Promise<RunResult> {
     const { router, memory, config, log } = this.deps;
     const firewall = inspectTask(task);
@@ -306,11 +320,18 @@ export class Agent {
     // (Ollama / localhost) does not. Used to honestly count session egress.
     const modelRemote = !!coreProvider && !/local|ollama|localhost|127\.0\.0\.1/i.test(coreProvider);
 
-    const lessons = await memory.recall(task, 5);
+    // Service callers have no authority over the owner's personal memory, history
+    // or wallet-backed/private tools. This restriction also applies at dispatch.
+    const isolated = opts?.isolated === true;
+    const lessons = isolated ? [] : await memory.recall(task, 5);
+    const history = isolated ? [] : (opts?.history ?? []);
+    let sensitivity: Sensitivity = config.market?.sensitivity ?? (isolated ? "public" : "private");
+    if (!isolated && sensitivity === "public" && (lessons.length || history.length)) sensitivity = "private";
+    const tools = isolated ? this.deps.tools.filter(isPublicRead) : this.deps.tools;
     const system = this.buildSystem(lessons.map((l) => l.text));
-    const toolDefs = this.deps.tools.map((t) => t.def);
+    const toolDefs = tools.map((t) => t.def);
     const mcpToolServers = new Map<string, string>();
-    for (const tool of this.deps.tools) {
+    for (const tool of tools) {
       if (tool.source.kind === "mcp") mcpToolServers.set(tool.def.name, tool.source.server);
     }
     const usedTools = new Set<string>();
@@ -354,7 +375,7 @@ export class Agent {
       }
     }
 
-    const prior: Message[] = (opts?.history ?? []).map((t) => ({ role: t.role, content: t.content }));
+    const prior: Message[] = history.map((t) => ({ role: t.role, content: t.content }));
     const safeTask = wrapUntrustedTask(task);
     let messages: Message[] = [...prior, { role: "user", content: safeTask }];
     let answer = "";
@@ -363,7 +384,7 @@ export class Agent {
     try {
       for (;;) {
         budget.step();
-        messages = await compact(messages, router, log, system);
+        messages = await compact(messages, router, log, system, { sensitivity });
 
         const res = await router.chat("core", {
           system,
@@ -371,6 +392,7 @@ export class Agent {
           tools: toolDefs,
           mcpToolServers,
           cachePrefix: true,
+          sensitivity,
           signal,
         }, { approveMarket });
         budget.record(res.usage, res.servedBy ? res.servedBy.pricing : modelPricing);
@@ -386,7 +408,11 @@ export class Agent {
 
         for (const call of res.toolCalls) {
           budget.tool();
-          const result = await this.runTool(call, approve, policy, usedTools, provenance, audit, signal);
+          const result = await this.runTool(call, approve, policy, usedTools, provenance, audit, sensitivity, isolated, signal);
+          const tool = this.toolMap.get(call.name);
+          // Unknown/private tool outputs are conservatively private for ALL later
+          // steps, including compaction and marketplace fallback.
+          if (tool && !isPublicRead(tool) && !isolated && sensitivity === "public") sensitivity = "private";
           messages.push({ role: "tool", toolCallId: call.id, name: call.name, content: result });
         }
       }
@@ -403,7 +429,7 @@ export class Agent {
       }
     }
 
-    await this.remember(task, outcome, answer, [...usedTools], budget.snapshot(), coreProvider);
+    if (!isolated && sensitivity !== "secret") await this.remember(task, outcome, answer, [...usedTools], budget.snapshot(), coreProvider);
     const agentAudit: AgentAudit = {
       approvals: {
         count: audit.chain.length,
@@ -425,7 +451,7 @@ export class Agent {
       },
     };
     const result: RunResult = { answer, meter: budget.snapshot(), outcome, provenance: provenance.list(), audit: agentAudit };
-    if (this.deps.onRunComplete) {
+    if (this.deps.onRunComplete && sensitivity === "public") {
       try {
         await this.deps.onRunComplete(task, result);
       } catch (err) {
@@ -442,6 +468,8 @@ export class Agent {
     usedTools: Set<string>,
     provenance: ProvenanceCollector,
     audit: RunAudit,
+    sensitivity: Sensitivity,
+    isolated: boolean,
     signal?: AbortSignal,
   ): Promise<string> {
     const tool = this.toolMap.get(call.name);
@@ -449,12 +477,21 @@ export class Agent {
       audit.unauthorized += 1; // an unknown/unregistered tool name is outside the authorized set
       return `[error] unknown tool "${call.name}"`;
     }
+    if (isolated && !isPublicRead(tool)) {
+      audit.unauthorized += 1;
+      return `[denied] tool "${call.name}" is unavailable to isolated service callers.`;
+    }
+    if (sensitivity === "secret" && !isLocalRead(tool)) {
+      audit.unauthorized += 1;
+      return `[denied] secret context cannot be sent to a network tool.`;
+    }
     usedTools.add(call.name);
 
+    const privateEgress = sensitivity === "private" && !isLocalRead(tool);
     let approved = false;
-    if (needsApproval(call.name, tool.source, policy)) {
+    if (privateEgress || needsApproval(call.name, tool.source, policy)) {
       const server = tool.source.kind === "mcp" ? tool.source.server : undefined;
-      approved = await approve({ tool: call.name, server, args: call.arguments });
+      approved = await approve({ tool: call.name, server, args: call.arguments, ...(privateEgress ? { exact: true } : {}) });
       if (!approved) {
         audit.unauthorized += 1; // a sensitive call the owner did NOT approve
         return `[denied] user did not approve sensitive tool "${call.name}".`;
@@ -469,11 +506,11 @@ export class Agent {
       });
     }
 
-    const r = await tool.run(call.arguments, { approved, log: this.deps.log, signal });
+    const r = await tool.run(call.arguments, { approved, privateEgress, log: this.deps.log, signal });
     // Measured egress: every tool except the purely-local memory recall can reach the
     // network (web_fetch, oracle/hub/subcontract, MCP child processes). Counted so the
     // negative attestation's no_egress claim is backed, not assumed.
-    if (call.name !== "recall_memory") audit.egress += 1;
+    if (!isLocalRead(tool)) audit.egress += 1;
     // Read-side: record any external trust artifact (oracle/hub) for the answer's
     // provenance trailer. Pure aggregation — no model call, no extra tokens.
     provenance.record(call.name, r.data);

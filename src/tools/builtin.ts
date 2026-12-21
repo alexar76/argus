@@ -40,7 +40,7 @@ function webFetch({ log, egress }: BuiltinDeps): Tool {
       },
     },
     source: { kind: "builtin" },
-    run: async (args) => {
+    run: async (args, ctx) => {
       let url = String(args.url ?? "");
       if (!/^https?:\/\//i.test(url)) return { ok: false, content: "url must be an absolute http(s) URL" };
       const ctrl = new AbortController();
@@ -69,7 +69,11 @@ function webFetch({ log, egress }: BuiltinDeps): Tool {
           res = await guardedFetch(url, { signal: ctrl.signal });
           if (res.status >= 300 && res.status < 400 && res.headers.get("location")) {
             if (hop === 3) return { ok: false, content: "too many redirects" };
-            url = new URL(res.headers.get("location")!, url).toString();
+            const next = new URL(res.headers.get("location")!, url);
+            if (ctx.privateEgress && next.origin !== new URL(url).origin) {
+              return { ok: false, content: "cross-origin redirect refused for private-context fetch" };
+            }
+            url = next.toString();
             continue;
           }
           break;

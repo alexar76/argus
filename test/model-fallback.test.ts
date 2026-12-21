@@ -45,6 +45,13 @@ describe("chatWithModelFallback", () => {
     expect(deepseek.chat).toHaveBeenCalledWith(expect.objectContaining({ model: "deepseek-flash" }));
   });
 
+  it("does not silently send private context to a remote fallback API", async () => {
+    const primary = provider("dynamis-trusted", async () => { throw new Error("market: no eligible provider"); });
+    const remote = provider("deepseek", async () => ok("unexpected"));
+    await expect(chatWithModelFallback(primary, { ...req, sensitivity: "private" }, fallback, new Map([["deepseek", remote]]), log)).rejects.toThrow("no eligible provider");
+    expect(remote.chat).not.toHaveBeenCalled();
+  });
+
   it("leaves a primary answer alone", async () => {
     const primary = provider("dynamis-trusted", async () => ok("from the GPU"));
     const deepseek = provider("deepseek", async () => ok("from deepseek"));
