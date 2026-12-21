@@ -2,12 +2,28 @@
 
 All notable changes to ARGUS-3 (`@alexar76/argus3`, CLI `argus`, npm `argus-warden`).
 
-## Unreleased
+## 0.7.0 — 2026-12-21
+
+A minor release: what a task carries now decides where it may go, models can be chosen on a market, and WARDEN is 0.43.5.
+
+**Changed behaviour: private by default.**
+
+- A task is `private` unless the config says `market.sensitivity: "public"`; owner memory, chat history and the output of any tool that is not a public read keep it private from then on. In a private task every call that leaves the machine (anything but `recall_memory` and `current_datetime`) asks for an exact approval that shows the arguments, and `web_fetch` refuses a redirect to another origin.
+- A private step falls back only to a local model or to a market that enforces ownership, never to a separate remote API. A `secret` task runs on a local model only and calls no network tool.
+- Requests that arrive over the hosted HTTP channel or the stdio MCP server run isolated: no owner memory, no history, and only the public read tools (`current_datetime`, `web_fetch`, `web_search`, `hub_discover`, `oracle_call`, `oracle_random`, `esim_offers`, `travel_resy_link`).
+
+**Added.** Each of these is off until it is configured.
 
 - Pin `@aimarket/warden@0.43.5` (was 0.43.0). The static scan ruleset stays 25. It brings WARDEN's fixes since 0.43.0: a pin approved before `toolsHashVersion: 2` is no longer reported as `TOOL_DEF_DRIFT` when the server only lists a member the old pin never covered, and private text that a destination itself sent may go back to it. ARGUS's own code is unchanged: typecheck, build and the tests give the same result on both versions (656 passed, 28 skipped).
 - The market no longer refuses an offer for good when only a size-based guess of its speed misses the deadline. When nothing else qualifies, one such offer per step gets a first try with the whole deadline, and the result is recorded so later steps use the measured speed. A failed try is not repeated for six hours. Before this change, ARGUS never measured the owner's GPUs: a 250–290 s guess kept them out of 17k-token tool steps that the laptop answers in 15 s.
 - A model tier may set `fallback: { ref, pricing }`: another provider's model that takes the step when the configured one cannot (unreachable, 408/429/5xx, a timeout, or a market with no offer able to take the step). Secret and cancelled steps are not retried there; the meter counts the step at the fallback's price. See docs/market-model-selection.md.
 - A provider in `argus.config.json` may set `timeoutMs` (1000–900000, default 120000) for its model calls. Slow or shared GPUs, such as a provider computer in the DYNAMIS federation (`https://dynamis.modelmarket.dev/market/v1`), need more than two minutes for a long agent prompt.
+- A provider of kind `market` (its `baseUrl` is a DYNAMIS server) reads the market's offers and chooses a model for each step: it must fit the step (function calling, context length, deadline) and the budget; private data goes only to `market.ownProviders`, and a secret step goes nowhere. If the chosen offer gives no usable answer, the next one is tried. Offers count as free while the market's terms say it takes no payments. Using the market needs the exact approval `dynamis.market.use`, which `--yes` does not grant. See docs/market-model-selection.md.
+- A model tier may set `localFallback: { ref, contextTokens, contextUrl? }`: one other local model to try when the primary local model is unavailable.
+- `economy.prepaid` in the config sets up a dedicated prepaid account for small ModelMarket purchases, with limits per call, per top-up and per day. A purchase refused for a short allowance is tried again after the top-up. See docs/use-case-modelmarket-autofund.md.
+- In the owner's private Telegram chat, `/warden_review <server-id>` shows what changed in an MCP server's tool definitions and lets the owner approve the new set. A block alert that such a review can settle names the command.
+- A question about the current date or time is answered from the host clock (`ARGUS_TIME_ZONE`, default UTC) instead of by the model.
+- The built-in addresses of the Agent Capital Exchange are those of its deployment on Base of 2026-12-14.
 
 ## 0.6.3
 
