@@ -1,63 +1,94 @@
 name: Publish npm
 
-# Publishes @aimarket/argus to npmjs.com.
-# One-time: add repository secret NPM_TOKEN (granular publish token for @aimarket),
-# or configure npm Trusted Publishing (OIDC) for alexar76/argus + this workflow.
+# Publishes @alexar76/argus3 to npmjs.com from a version tag with npm Trusted Publishing: no token is stored, and
+# npm attaches a provenance attestation saying the tarball was built here, from this repository at this tag.
+# (Until 2026-12-21 this workflow published with an NPM_TOKEN secret and no provenance; 0.6.3 went out by hand.)
 #
-# Manual: Actions → Publish npm → Run workflow
-# Tag:    git tag v0.2.0 && git push origin v0.2.0  (after mirror tag lands on satellite)
+# One-time, by an owner of @alexar76/argus3 on npmjs.com (package → Settings → Trusted Publisher → GitHub Actions):
+# organization or user alexar76, repository argus, workflow filename publish-npm.yml, environment npm.
+# After the first publish through it, the NPM_TOKEN repository secret is no longer used and can be deleted.
+#
+# Release: the mirror's main must equal the monorepo's main for this package (the monorepo's
+# scripts/check_release_mirror.py argus vX.Y.Z), then push the tag vX.Y.Z. The tag must equal "version" in
+# package.json. release.yml creates the GitHub Release from the same tag.
 
 on:
   push:
-    tags:
-      - "v*"
-  workflow_dispatch:
+    tags: ["v*"]
 
 permissions:
   contents: read
 
+concurrency:
+  group: publish-npm-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683  # v4.2.2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           persist-credentials: false
-
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020  # v4.4.0
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1  # v7.1.0
         with:
           node-version: "22"
           cache: npm
           cache-dependency-path: package-lock.json
-
+      - name: the tag is the package version
+        run: |
+          set -euo pipefail
+          version="$(node -p 'require("./package.json").version')"
+          test "${GITHUB_REF}" = "refs/tags/v${version}" \
+            || { echo "tag ${GITHUB_REF} does not match package.json ${version}" >&2; exit 1; }
       - run: npm ci
-      - run: npm run build
       - run: npm test
-      - run: npm pack
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4.6.2
+      - name: build and check the bundled ws (prepack)
+        run: npm run build && node scripts/check-ws-bundle.mjs
+      - name: pack
+        run: |
+          set -euo pipefail
+          mkdir -p dist-npm
+          npm pack --ignore-scripts --pack-destination dist-npm
+      # The monorepo's release secret gate. The tarball bundles @x402/* (bundleDependencies) with their dependency
+      # tree from the npm registry; those members are left out of both checks (viem has utils/data/, @noble/curves
+      # carries test-vector keys). Everything that comes from this repository is checked.
+      - name: release secret gate
+        run: |
+          set -euo pipefail
+          python3 -m venv /tmp/gate && /tmp/gate/bin/pip install --quiet cryptography==51.0.1
+          python3 -I .github/release-gate/check_release_names.py --skip-bundled dist-npm/*.tgz
+          mkdir -p /tmp/own && tar --exclude='package/node_modules' -xzf dist-npm/*.tgz -C /tmp/own
+          tar -czf /tmp/own.tgz -C /tmp/own package
+          /tmp/gate/bin/python -I .github/release-gate/verify_distribution_secrets.py /tmp/own.tgz
+      - run: sha256sum dist-npm/*.tgz
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
         with:
           name: npm-tarball
-          path: "*.tgz"
+          path: dist-npm/*.tgz
           if-no-files-found: error
 
-  # The publish token reaches only this job, which installs nothing: whatever `npm ci`
-  # pulled in above ran without it and cannot touch what is uploaded here.
+  # Only this job can ask GitHub for an OIDC token, and it installs and runs nothing from the package or its
+  # dependencies: it publishes the tarball built and checked above, with --ignore-scripts.
   publish:
     needs: build
     runs-on: ubuntu-latest
-    environment: release
+    environment: npm
+    permissions:
+      id-token: write
     steps:
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020  # v4.4.0
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1  # v7.1.0
         with:
-          node-version: "22"
+          node-version: "24"
           registry-url: "https://registry.npmjs.org"
-
-      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093  # v4.3.0
+      - name: npm new enough for Trusted Publishing (11.5.1 or later)
+        run: |
+          node -e 'const [a,b,c]=process.argv[1].split(".").map(Number);process.exit(a>11||(a===11&&(b>5||(b===5&&c>=1)))?0:1)' "$(npm --version)" \
+            || { echo "npm $(npm --version) cannot use Trusted Publishing" >&2; exit 1; }
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
         with:
           name: npm-tarball
           path: dist-npm
-
-      - name: Publish to npm
-        run: npm publish dist-npm/*.tgz --access public --ignore-scripts
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+      - name: publish with provenance
+        run: npm publish dist-npm/*.tgz --access public --provenance --ignore-scripts
