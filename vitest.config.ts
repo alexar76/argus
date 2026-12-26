@@ -9,11 +9,16 @@ export default defineConfig({
     // different handful timed out on every full run while each file passed alone.
     testTimeout: 20_000,
     hookTimeout: 20_000,
-  },
-  coverage: {
-    provider: "v8",
-    reporter: ["text", "json-summary"],
-    include: ["src/**/*.ts"],
-    exclude: ["src/**/*.d.ts", "src/cli.ts"],
+    // Inside `test`: at the top level of the config vitest ignored this block, so the include
+    // list and the reporters below never applied and `test:coverage` measured with defaults.
+    coverage: {
+      provider: "v8",
+      reporter: ["text-summary", "json-summary"],
+      include: ["src/**/*.ts"],
+      exclude: ["src/**/*.d.ts", "src/cli.ts"],
+      // Measured on 25 December 2026: statements 67.2 %, branches 62.6 %, functions 72.2 %,
+      // lines 71.2 %. A few points under that, so a change that drops coverage fails the run.
+      thresholds: { statements: 64, branches: 59, functions: 69, lines: 68 },
+    },
   },
 });

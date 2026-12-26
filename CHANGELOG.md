@@ -25,6 +25,10 @@ A minor release: what a task carries now decides where it may go, models can be 
 - A question about the current date or time is answered from the host clock (`ARGUS_TIME_ZONE`, default UTC) instead of by the model.
 - The built-in addresses of the Agent Capital Exchange are those of its deployment on Base of 2026-12-14.
 
+**Dependencies.**
+
+- `htmlparser2` is pinned to 12.0.0 for the whole tree (`overrides`); it takes `domutils` 4.1.2. `mailparser` reaches both through `html-to-text` when it makes the text of an HTML-only message. `domutils` up to 4.0.2 has two denial-of-service advisories (GHSA-42h4-gpjh-8xhf, GHSA-qx47-vpjg-465w) and no 3.x release fixes them, so the audit of the lock file failed from 2026-12-24. ARGUS's mail path does not call the affected functions: `html-to-text` uses only `parseDocument`, and `mailparser` refuses markup nested deeper than 1000 levels before converting it. The text read from eleven HTML test messages is byte for byte the same before and after, and `test/mail-html-body.test.ts` holds the lock file on the fixed releases. The pin applies to installs from this repository's lock file (the Docker image, CI); `npm install @alexar76/argus3` resolves `mailparser`'s own dependencies.
+
 ## 0.6.3
 
 The x402 bundle now ships `viem` 2.58.10 and its `ws` 8.23.1 dependency. This fixes GHSA-37g9-w4hg-h9qr for downstream npm installs. Packing a release checks each bundled copy against the pinned version.
