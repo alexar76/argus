@@ -91,4 +91,4 @@ jobs:
           name: npm-tarball
           path: dist-npm
       - name: publish with provenance
-        run: npm publish dist-npm/*.tgz --access public --provenance --ignore-scripts
+        run: npm publish ./dist-npm/*.tgz --access public --provenance --ignore-scripts

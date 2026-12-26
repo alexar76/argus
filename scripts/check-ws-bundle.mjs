@@ -9,9 +9,15 @@ import { fileURLToPath } from "node:url";
 const root = fileURLToPath(new URL("../", import.meta.url));
 const read = (path) => JSON.parse(readFileSync(join(root, path), "utf8"));
 const expected = read("package.json").dependencies.ws;
-const [pack] = JSON.parse(execFileSync(process.execPath, [
-  process.env.npm_execpath, "pack", "--dry-run", "--ignore-scripts", "--json",
-], { cwd: root, encoding: "utf8", maxBuffer: 8 * 1024 * 1024 }));
+// `npm run` sets npm_execpath; GitHub Actions invokes this file with bare `node`.
+const npmCli = process.env.npm_execpath;
+const [pack] = JSON.parse(execFileSync(
+  npmCli ? process.execPath : "npm",
+  npmCli
+    ? [npmCli, "pack", "--dry-run", "--ignore-scripts", "--json"]
+    : ["pack", "--dry-run", "--ignore-scripts", "--json"],
+  { cwd: root, encoding: "utf8", maxBuffer: 8 * 1024 * 1024 },
+));
 for (const name of ["viem", "ws"]) {
   const suffix = `node_modules/${name}/package.json`;
   const manifests = pack.files.filter(({ path }) => path === suffix || path.endsWith("/" + suffix));
