@@ -9,11 +9,11 @@
 <p align="center">
   <a href="https://github.com/alexar76/argus/actions/workflows/ci.yml"><img src="https://github.com/alexar76/argus/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
   <a href="https://glama.ai/mcp/servers/alexar76/argus"><img src="https://glama.ai/mcp/servers/alexar76/argus/badges/score.svg" alt="argus MCP server" /></a>
-  <img src="https://raw.githubusercontent.com/alexar76/argus/refs/heads/main/docs/badges/warden.svg" alt="WARDEN MCP firewall" />
-  <img src="https://raw.githubusercontent.com/alexar76/argus/refs/heads/main/docs/badges/crypto.svg" alt="Crypto off by default" />
-  <img src="https://raw.githubusercontent.com/alexar76/argus/refs/heads/main/docs/badges/tests.svg" alt="290 tests passing" />
-  <a href="https://raw.githubusercontent.com/alexar76/argus/refs/heads/main/docs/badges/coverage.svg"><img src="https://raw.githubusercontent.com/alexar76/argus/refs/heads/main/docs/badges/coverage.svg" alt="Test coverage" /></a>
-  <a href="https://github.com/alexar76/argus/blob/main/LICENSE"><img src="https://raw.githubusercontent.com/alexar76/argus/refs/heads/main/docs/badges/license.svg" alt="License: MIT" /></a>
+  <img src="docs/badges/warden.svg" alt="WARDEN MCP firewall" />
+  <img src="docs/badges/crypto.svg" alt="Crypto off by default" />
+  <img src="docs/badges/tests.svg" alt="311 tests passing" />
+  <a href="docs/badges/coverage.svg"><img src="docs/badges/coverage.svg" alt="Test coverage" /></a>
+  <a href="LICENSE"><img src="docs/badges/license.svg" alt="License: MIT" /></a>
 </p>
 <!-- /aicom-readme-badges -->
 
@@ -120,12 +120,12 @@ curl -fsSL https://magic-ai-factory.com/install | bash
 **Or install from npm** (same CLI, no curl script):
 
 ```bash
-npm install -g @alexar76/argus3@0.7.0
+npm install -g @alexar76/argus3@0.7.1
 mkdir -p ~/.argus/agent && cd ~/.argus/agent
 argus setup && argus doctor
 ```
 
-Package: [`@alexar76/argus3` on npm](https://www.npmjs.com/package/@alexar76/argus3) · CLI: `argus` · `npx -y @alexar76/argus3@0.7.0 --help`
+Package: [`@alexar76/argus3` on npm](https://www.npmjs.com/package/@alexar76/argus3) · CLI: `argus` · `npx -y @alexar76/argus3@0.7.1 --help`
 
 Use the scoped package for current releases. The legacy `argus-warden` package remains at 0.3.1 with an older WARDEN dependency.
 
@@ -134,7 +134,7 @@ Then `argus chat` or `argus serve`.
 ### Run as MCP server (stdio)
 
 ```bash
-npm install -g @alexar76/argus3@0.7.0
+npm install -g @alexar76/argus3@0.7.1
 # or: npm install && npm run build && node dist/index.js mcp
 argus mcp
 ```

@@ -2,6 +2,12 @@
 
 All notable changes to ARGUS-3 (`@alexar76/argus3`, CLI `argus`, npm `argus-warden`).
 
+## 0.7.1 — not released yet
+
+- Pin `@aimarket/warden@0.45.0` (was 0.43.5): static scan ruleset 26, and WARDEN's check of an npm or PyPI package before
+  its server starts (age of the version, withdrawn versions, today's signed list of malicious packages). ARGUS's own 668
+  tests pass with it.
+
 ## 0.7.0 — 2026-12-21
 
 A minor release: what a task carries now decides where it may go, models can be chosen on a market, and WARDEN is 0.43.5.
