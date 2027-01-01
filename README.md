@@ -108,13 +108,13 @@ MCP-secured assistant.
 
 ## Quickstart
 
-Use Node.js 22 LTS and npm on macOS, Linux, or WSL. This installs the published [`@alexar76/argus3@0.7.1`](https://www.npmjs.com/package/@alexar76/argus3/v/0.7.1) in your ARGUS directory. npm skips package lifecycle scripts and verifies registry signatures and available provenance attestations before the setup wizard starts. Run `npm audit` in that directory for known dependency advisories.
+Use Node.js 22 LTS and npm on macOS, Linux, or WSL. This installs the published [`@alexar76/argus3@0.7.2`](https://www.npmjs.com/package/@alexar76/argus3/v/0.7.2) in your ARGUS directory. npm skips package lifecycle scripts and verifies registry signatures and available provenance attestations before the setup wizard starts. Run `npm audit` in that directory for known dependency advisories.
 
 ```bash
 mkdir -p "$HOME/.argus/agent" &&
 cd "$HOME/.argus/agent" &&
 (test -f package.json || npm init --yes) &&
-npm install --save-exact --ignore-scripts @alexar76/argus3@0.7.1 &&
+npm install --save-exact --ignore-scripts @alexar76/argus3@0.7.2 &&
 npm audit signatures &&
 ./node_modules/.bin/argus setup &&
 ./node_modules/.bin/argus doctor

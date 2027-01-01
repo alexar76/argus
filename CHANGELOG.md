@@ -2,7 +2,7 @@
 
 All notable changes to ARGUS-3 (`@alexar76/argus3`, CLI `argus`, npm `argus-warden`).
 
-## 0.7.2 — not released yet
+## 0.7.2 — 2027-01-01
 
 - Pin `@aimarket/warden@0.46.0` (was 0.45.0). The static scan ruleset stays 26. The list of malicious packages inside WARDEN
   is of 31 December 2026 (242,771 packages) and has Datadog's dataset as its second source; what only that source names is
