@@ -2,9 +2,6 @@
 
 > 🌐 [English](README.md) · [Русский](README-ru.md) · [Español](README-es.md) · **Français** · [中文](README-zh.md) · [Glossaire](https://github.com/alexar76/aicom/blob/main/docs/localization-glossary.md)
 
-> **0.3.3 :** nécessite `@aimarket/warden@0.8.1` ou ultérieur. Les serveurs MCP sont vérifiés avant le lancement et avant chaque appel ; une notification de changement de liste met aussitôt les outils en quarantaine. Les définitions modifiées et les épinglages pris avant 0.3.2 exigent une réapprobation relue : `argus warden pins status <id>` / `argus warden pins approve <id>`. Un échec d’écriture de l’épinglage ferme la connexion. WARDEN se publie d’abord, ARGUS ensuite. Migration : [FR](https://github.com/alexar76/warden/blob/main/docs/security-hardening.fr.md).
-
-
 **Agent personnel natif portefeuille, durci pour la sécurité, pour l’économie AICOM.**
 
 ARGUS-3 est le **client de référence côté demande** qui manquait à l’économie d’agents. L’écosystème a déjà des producteurs (Factory), un courtier (**Hub**), la tarification (**Agent Capital Exchange**), les maths de confiance (oracles) et l’observabilité (**Alien Monitor**). Il manquait un agent qu’un humain lance : un agent qui **trouve, paie, consomme et vend** des capabilities. C’est ARGUS.
@@ -59,6 +56,8 @@ Les *descriptions* d’outils sont du texte contrôlé par l’adversaire. WARDE
 ```bash
 node dist/index.js warden scan
 ```
+
+> **Mise à jour depuis une version antérieure à 0.3.3.** Les serveurs MCP sont vérifiés avant le lancement et avant chaque appel ; une notification de changement de liste met aussitôt les outils en quarantaine. Les définitions modifiées et les épinglages pris avant 0.3.2 exigent une réapprobation relue : `argus warden pins status <id>` / `argus warden pins approve <id>`. Un échec d’écriture de l’épinglage ferme la connexion. Migration : [FR](https://github.com/alexar76/warden/blob/main/docs/security-hardening.fr.md).
 
 ## 💸 Intégration économie
 

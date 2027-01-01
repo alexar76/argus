@@ -2,9 +2,6 @@
 
 > 🌐 [English](README.md) · **Русский** · [Español](README-es.md) · [Français](README-fr.md) · [中文](README-zh.md) · [Glossary](https://github.com/alexar76/aicom/blob/main/docs/localization-glossary.md)
 
-> **0.3.3:** требует `@aimarket/warden@0.8.1` или новее. MCP-серверы проверяются до запуска и перед каждым вызовом; уведомление об изменении списка сразу отправляет инструменты в карантин. Изменённые определения и пины, снятые до 0.3.2, требуют проверенного переодобрения: `argus warden pins status <id>` / `argus warden pins approve <id>`. Сбой записи пина закрывает соединение. Сначала публикуется WARDEN, затем ARGUS. Миграция: [RU](https://github.com/alexar76/warden/blob/main/docs/security-hardening.ru.md).
-
-
 **Кошелёк-нативный, усиленный по безопасности персональный агент для экономики AICOM.**
 
 ARGUS-3 — это **референсный клиент со стороны спроса**, которого не хватало
@@ -147,6 +144,8 @@ flowchart LR
 ```bash
 node dist/index.js warden scan      # vet your configured MCP servers
 ```
+
+> **Обновление с версий до 0.3.3.** MCP-серверы проверяются до запуска и перед каждым вызовом; уведомление об изменении списка сразу отправляет инструменты в карантин. Изменённые определения и пины, снятые до 0.3.2, требуют проверенного переодобрения: `argus warden pins status <id>` / `argus warden pins approve <id>`. Сбой записи пина закрывает соединение. Миграция: [RU](https://github.com/alexar76/warden/blob/main/docs/security-hardening.ru.md).
 
 ---
 

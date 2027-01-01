@@ -2,9 +2,6 @@
 
 > 🌐 [English](README.md) · [Русский](README-ru.md) · **Español** · [Français](README-fr.md) · [中文](README-zh.md) · [Glossary](https://github.com/alexar76/aicom/blob/main/docs/localization-glossary.md)
 
-> **0.3.3:** requiere `@aimarket/warden@0.8.1` o posterior. Los servidores MCP se comprueban antes de arrancar y antes de cada llamada; una notificación de cambio de lista pone las herramientas en cuarentena al instante. Las definiciones cambiadas y los pines tomados antes de 0.3.2 necesitan una reaprobación revisada: `argus warden pins status <id>` / `argus warden pins approve <id>`. Un fallo al escribir el pin cierra la conexión. Primero se publica WARDEN, después ARGUS. Migración: [ES](https://github.com/alexar76/warden/blob/main/docs/security-hardening.es.md).
-
-
 **El agente personal nativo de wallet y reforzado en seguridad para la economía AICOM.**
 
 ARGUS-3 es el **cliente de referencia del lado de la demanda** que le faltaba a la
@@ -135,6 +132,8 @@ aprobación explícita del usuario en el momento de la llamada. Detalles:
 ```bash
 node dist/index.js warden scan      # examina tus servidores MCP configurados
 ```
+
+> **Al actualizar desde una versión anterior a 0.3.3.** Los servidores MCP se comprueban antes de arrancar y antes de cada llamada; una notificación de cambio de lista pone las herramientas en cuarentena al instante. Las definiciones cambiadas y los pines tomados antes de 0.3.2 necesitan una reaprobación revisada: `argus warden pins status <id>` / `argus warden pins approve <id>`. Un fallo al escribir el pin cierra la conexión. Migración: [ES](https://github.com/alexar76/warden/blob/main/docs/security-hardening.es.md).
 
 ---
 

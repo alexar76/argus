@@ -1,8 +1,5 @@
 # ARGUS-3 — MCP server
 
-
-> **0.3.3:** requires `@aimarket/warden@0.8.1` or later. MCP servers are checked before launch and before every call; list-change notifications quarantine tools immediately. Changed definitions, and pins taken before 0.3.2, need a reviewed re-approval: `argus warden pins status <id>` / `argus warden pins approve <id>`; the first clean connection keeps the automatic first-pin policy. Pin write failures close the connection. Publish Warden first, then ARGUS. Migration: [EN](https://github.com/alexar76/warden/blob/main/docs/security-hardening.md) · [RU](https://github.com/alexar76/warden/blob/main/docs/security-hardening.ru.md) · [ES](https://github.com/alexar76/warden/blob/main/docs/security-hardening.es.md) · [FR](https://github.com/alexar76/warden/blob/main/docs/security-hardening.fr.md) · [ZH](https://github.com/alexar76/warden/blob/main/docs/security-hardening.zh.md).
-
 <!-- mcp-name: io.github.alexar76/argus3 -->
 
 <!-- aicom-readme-badges -->
@@ -120,12 +117,12 @@ curl -fsSL https://magic-ai-factory.com/install | bash
 **Or install from npm** (same CLI, no curl script):
 
 ```bash
-npm install -g @alexar76/argus3@0.7.1
+npm install -g @alexar76/argus3@0.7.2
 mkdir -p ~/.argus/agent && cd ~/.argus/agent
 argus setup && argus doctor
 ```
 
-Package: [`@alexar76/argus3` on npm](https://www.npmjs.com/package/@alexar76/argus3) · CLI: `argus` · `npx -y @alexar76/argus3@0.7.1 --help`
+Package: [`@alexar76/argus3` on npm](https://www.npmjs.com/package/@alexar76/argus3) · CLI: `argus` · `npx -y @alexar76/argus3@0.7.2 --help`
 
 Use the scoped package for current releases. The legacy `argus-warden` package remains at 0.3.1 with an older WARDEN dependency.
 
@@ -134,7 +131,7 @@ Then `argus chat` or `argus serve`.
 ### Run as MCP server (stdio)
 
 ```bash
-npm install -g @alexar76/argus3@0.7.1
+npm install -g @alexar76/argus3@0.7.2
 # or: npm install && npm run build && node dist/index.js mcp
 argus mcp
 ```
@@ -267,6 +264,8 @@ approval at call time. Details: **[docs/security-warden.md](docs/security-warden
 ```bash
 node dist/index.js warden scan      # vet your configured MCP servers
 ```
+
+> **Upgrading from before 0.3.3.** MCP servers are checked before launch and before every call; list-change notifications quarantine tools immediately. Changed definitions, and pins taken before 0.3.2, need a reviewed re-approval: `argus warden pins status <id>` / `argus warden pins approve <id>`; the first clean connection keeps the automatic first-pin policy. Pin write failures close the connection. Migration: [EN](https://github.com/alexar76/warden/blob/main/docs/security-hardening.md) · [RU](https://github.com/alexar76/warden/blob/main/docs/security-hardening.ru.md) · [ES](https://github.com/alexar76/warden/blob/main/docs/security-hardening.es.md) · [FR](https://github.com/alexar76/warden/blob/main/docs/security-hardening.fr.md) · [ZH](https://github.com/alexar76/warden/blob/main/docs/security-hardening.zh.md).
 
 ---
 

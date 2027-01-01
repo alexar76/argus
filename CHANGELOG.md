@@ -2,10 +2,19 @@
 
 All notable changes to ARGUS-3 (`@alexar76/argus3`, CLI `argus`, npm `argus-warden`).
 
-## 0.7.1 — not released yet
+## 0.7.2 — not released yet
 
-- Pin `@aimarket/warden@0.45.0` (was 0.43.5): static scan ruleset 26, and WARDEN's check of an npm or PyPI package before
-  its server starts (age of the version, withdrawn versions, today's signed list of malicious packages). ARGUS's own 668
+- Pin `@aimarket/warden@0.46.0` (was 0.45.0). The static scan ruleset stays 26. The list of malicious packages inside WARDEN
+  is of 31 December 2026 (242,771 packages) and has Datadog's dataset as its second source; what only that source names is
+  reported and does not stop a server.
+- `hono` 4.13.28.
+- **Correction to 0.7.1.** Its notes said that ARGUS checks the age of a package, withdrawn versions and today's signed list
+  before a server starts. It does not: those checks ask the network, and only WARDEN's own `scan`, `wrap` and `protect` make
+  them. ARGUS compares the launch line with the list inside the WARDEN package it was installed with.
+
+## 0.7.1 — 2026-12-27
+
+- Pin `@aimarket/warden@0.45.0` (was 0.43.5): static scan ruleset 26 and a newer list of malicious packages. ARGUS's own 668
   tests pass with it.
 
 ## 0.7.0 — 2026-12-21

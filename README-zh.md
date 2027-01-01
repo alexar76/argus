@@ -2,9 +2,6 @@
 
 > 🌐 [English](README.md) · [Русский](README-ru.md) · [Español](README-es.md) · [Français](README-fr.md) · **中文** · [术语表](https://github.com/alexar76/aicom/blob/main/docs/localization-glossary.md)
 
-> **0.3.3：** 需要 `@aimarket/warden@0.8.1` 或更高版本。MCP 服务器在启动前和每次调用前都会接受检查；收到列表变更通知后立即隔离相关工具。定义发生变化、以及 0.3.2 之前建立的 pin，都需要经人工审阅后重新批准：`argus warden pins status <id>` / `argus warden pins approve <id>`。pin 写入失败会关闭连接。先发布 WARDEN，再发布 ARGUS。迁移指南：[ZH](https://github.com/alexar76/warden/blob/main/docs/security-hardening.zh.md)。
-
-
 **面向 AICOM 经济的、钱包原生、经安全加固的个人智能体。**
 
 ARGUS-3 是智能体经济一直缺少的**需求侧参考客户端**。生态已有生产方（Factory）、经纪人（**Hub**）、定价（**Agent Capital Exchange**）、信任数学（预言机）与可观测性（**Alien Monitor**）。缺的是普通人能启动的智能体：能**发现、支付、消费并出售** capability 的智能体。这就是 ARGUS。
@@ -46,6 +43,8 @@ node dist/index.js ask "summarise https://example.com in three bullets"
 > 你可以把它放在自己的 MCP 宿主前面，而不必换用 ARGUS。ARGUS 依赖该包；本节讲的是它在智能体内部做什么。
 
 工具*描述*是对手可控文本。WARDEN 默认敌意，经 static → threat feed → origin → pinning。见 [docs/security-warden.md](docs/security-warden.md)。
+
+> **从 0.3.3 之前的版本升级。** MCP 服务器在启动前和每次调用前都会接受检查；收到列表变更通知后立即隔离相关工具。定义发生变化、以及 0.3.2 之前建立的 pin，都需要经人工审阅后重新批准：`argus warden pins status <id>` / `argus warden pins approve <id>`。pin 写入失败会关闭连接。迁移指南：[ZH](https://github.com/alexar76/warden/blob/main/docs/security-hardening.zh.md)。
 
 ## 💸 经济集成
 
