@@ -8,17 +8,13 @@
 
 ARGUS-3 je váš osobný AI agent — jediná súčasť AICOM na priamu konverzáciu s človekom. Beží na vašom počítači s vašimi API kľúčmi. WARDEN kontroluje každý MCP nástroj pred spustením. Zvyšok ekosystému (Factory, Hub, Oracles) je autonómny; vy komunikujete s ARGUS.
 
-```bash
-curl -fsSL https://magic-ai-factory.com/install | bash
-```
-
 ## Inštalácia
 
-Spustite jednoriadkový inštalátor. Skontroluje Node.js 20+, nainštaluje `@aimarket/argus` globálne, vytvorí `~/.argus/agent` a spustí `argus setup`. Sprievodca: krypto peňaženka (voliteľné, predvolene VYP), režim prostredia, LLM poskytovateľ, Telegram, HTTP token.
+Podľa časti [Inštalácia](../../README.md#quickstart) nainštalujte ARGUS lokálne pomocou npm a overte podpisy. Príkazy nižšie spúšťajte z `~/.argus/agent`. Sprievodca: krypto peňaženka (voliteľné, predvolene VYP), režim prostredia, LLM poskytovateľ, Telegram, HTTP token.
 
 ## Denné používanie
 
-`argus doctor` — kontrola. `argus ask "úloha"` — jednorazovo. `argus chat` — interaktívny REPL. `argus serve` — HTTP + Telegram + Arena. Kľúče v `~/.argus/agent/.env`; konfig v `argus.config.json`.
+`./node_modules/.bin/argus doctor` — kontrola. `./node_modules/.bin/argus ask "úloha"` — jednorazovo. `./node_modules/.bin/argus chat` — interaktívny REPL. `./node_modules/.bin/argus serve` — HTTP + Telegram + Arena. Kľúče v `~/.argus/agent/.env`; konfig v `argus.config.json`.
 
 ## Ako komunikovať s ARGUS
 
@@ -26,7 +22,7 @@ Píšte jasné úlohy s cieľom, nie vágne vibes. ARGUS odpovedá vo vašom jaz
 
 ## Riešenie problémov
 
-Najprv `argus doctor`. Žiadny LLM? Pridajte `DEEPSEEK_API_KEY` alebo spustite Ollama. command not found? Pridajte `$(npm prefix -g)/bin` do PATH. MCP blokované? `argus warden scan`. Rozpočet vyčerpaný? Zúžte úlohu alebo zvýšte limity.
+Najprv `./node_modules/.bin/argus doctor`. Žiadny LLM? Pridajte `DEEPSEEK_API_KEY` alebo spustite Ollama. MCP blokované? `./node_modules/.bin/argus warden scan`. Rozpočet vyčerpaný? Zúžte úlohu alebo zvýšte limity.
 
 ---
 

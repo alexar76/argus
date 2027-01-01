@@ -1,6 +1,6 @@
 # ARGUS-3 — User Guide (20 languages)
 
-> **Install in one command:** `curl -fsSL https://magic-ai-factory.com/install | bash`
+> [Install locally with npm and verify the signatures](../../README.md#quickstart).
 >
 > ARGUS speaks your language. Pick the guide that matches the language selector on
 > [magic-ai-factory.com/argus/](https://magic-ai-factory.com/argus/).
@@ -30,7 +30,7 @@
 
 ## What these guides cover
 
-- **Install & setup** — one-liner, wizard steps, `.env` / `argus.config.json`
+- **Install & setup** — verified npm installation, wizard steps, `.env` / `argus.config.json`
 - **Daily use** — `chat`, `ask`, `serve`, Telegram, HTTP, MCP (Cursor)
 - **How to talk to ARGUS** — clear tasks, budgets, multilingual prompts
 - **Safety** — WARDEN, MCP vetting, what ARGUS will / won't do

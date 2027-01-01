@@ -66,12 +66,12 @@
     "@x402/evm": "2.30.0+aimarket.zod4.1",
     "@x402/fetch": "2.30.0",
     "imapflow": "2.11.0",
-    "mailparser": "3.14.3",
-    "nodemailer": "10.5.0",
+    "mailparser": "3.15.17",
+    "nodemailer": "11.4.1",
     "pdfjs-dist": "6.5.438",
     "playwright-core": "1.64.1",
-    "viem": "2.58.10",
-    "ws": "8.23.1",
+    "viem": "2.58.19",
+    "ws": "8.23.4",
     "zod": "4.6.7"
   },
   "peerDependencies": {
@@ -84,9 +84,7 @@
   },
   "devDependencies": {
     "@aimarket/agent": "^0.4.0",
-    "@types/mailparser": "3.9.0",
     "@types/node": "^26.6.5",
-    "@types/nodemailer": "8.0.2",
     "@vitest/coverage-v8": "^5.0.5",
     "picomatch": "file:third_party/picomatch-4.0.8.tgz",
     "tsx": "^4.19.2",
@@ -99,8 +97,7 @@
     "@x402/core"
   ],
   "overrides": {
-    "ws": "8.23.1",
-    "picomatch": "file:third_party/picomatch-4.0.8.tgz",
-    "htmlparser2": "12.0.0"
+    "ws": "8.23.4",
+    "picomatch": "file:third_party/picomatch-4.0.8.tgz"
   }
 }

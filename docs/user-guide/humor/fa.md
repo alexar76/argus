@@ -26,9 +26,7 @@ ARGUS یک عامل هوش مصنوعی شخصی روی دستگاه شماست 
 
 باز هم می‌خواهید؟
 
-```bash
-curl -fsSL https://magic-ai-factory.com/install | bash
-```
+[نصب](../../../README.md#quickstart)
 
 🎬 **[تماشای کارتون انیمیشنی →](./cartoon.html?lang=fa)** · ~40s · subtitles in 20 languages
 

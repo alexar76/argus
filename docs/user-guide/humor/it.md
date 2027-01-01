@@ -26,9 +26,7 @@ Compiti chiari con fine: refactor di un file, riassunto PDF, debug 502, cinque f
 
 Lo vuoi lo stesso?
 
-```bash
-curl -fsSL https://magic-ai-factory.com/install | bash
-```
+[Installazione](../../../README.md#quickstart)
 
 🎬 **[Guarda il cartoon animato →](./cartoon.html?lang=it)** · ~40s · subtitles in 20 languages
 

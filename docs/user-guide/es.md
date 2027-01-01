@@ -3,7 +3,6 @@
 > 🌐 Idiomas: [English](./en.md) · [Русский](./ru.md) · **Español**
 
 > **Audiencia:** cualquiera que instale ARGUS para uso personal — no se requiere experiencia DevOps.
-> **Tiempo hasta el primer chat:** ~2 minutos con el instalador de una línea.
 > **Idiomas:** esta guía está disponible en [20 idiomas](./README.md).
 
 ---
@@ -44,36 +43,16 @@ supervisor. Examina cada herramienta MCP de terceros antes de ejecutarla.
 
 ---
 
-## 2 · Instalación (un comando)
+## 2 · Instalación
 
-```bash
-curl -fsSL https://magic-ai-factory.com/install | bash
-```
-
-El instalador:
-
-1. Comprueba **Node.js 20+** y `npm`
-2. Ejecuta `npm install -g @aimarket/argus@latest`
-3. Crea workspace `~/.argus/agent` con plantillas de config
-4. Lanza **`argus setup`** (asistente interactivo)
-5. Ejecuta **`argus doctor`** — chequeo de salud
-
-**Opciones:**
-
-| Variable | Efecto |
-|----------|--------|
-| `ARGUS_HOME` | Directorio de instalación (por defecto `~/.argus/agent`) |
-| `ARGUS_SKIP_SETUP=1` | Omitir asistente (CI / usuarios avanzados) |
-| `ARGUS_INSTALL_NODE=1` | Auto-instalar Node vía `fnm` si falta |
-
-**Instalación manual:** ver [argus/README.md](../../README.md).
+[Sigue la guía de inicio](../../README.md#quickstart) para instalar una versión fija en un directorio local con npm y verificar las firmas. Ejecuta los comandos de esta guía desde `~/.argus/agent`.
 
 ---
 
 ## 3 · Asistente de configuración interactivo
 
-Tras instalar, `argus setup` recorre cinco áreas. Puedes relanzarlo en cualquier momento:
-`cd ~/.argus/agent && argus setup`.
+Tras instalar, `./node_modules/.bin/argus setup` recorre cinco áreas. Puedes relanzarlo en cualquier momento:
+`cd ~/.argus/agent && ./node_modules/.bin/argus setup`.
 
 ### Paso A — Menú (estilo Claude Code)
 
@@ -85,7 +64,7 @@ Tras instalar, `argus setup` recorre cinco áreas. Puedes relanzarlo en cualquie
   5) Full setup — all of the above (recommended first time)
 ```
 
-Elige **5** en la primera instalación. Puedes relanzar cualquier sección después con `argus setup`.
+Elige **5** en la primera instalación. Puedes relanzar cualquier sección después con `./node_modules/.bin/argus setup`.
 
 ### Paso B — LLM provider + API key
 
@@ -139,9 +118,9 @@ Keystore vault (cifrado) recomendado. Crypto permanece **OFF** salvo que lo habi
 
 ```bash
 cd ~/.argus/agent
-argus doctor          # chequeo de cableado
-argus ask "hello"     # tarea única
-argus chat            # REPL interactivo
+./node_modules/.bin/argus doctor          # chequeo de cableado
+./node_modules/.bin/argus ask "hello"     # tarea única
+./node_modules/.bin/argus chat            # REPL interactivo
 ```
 
 Highlights esperados de `doctor`:
@@ -201,26 +180,17 @@ flowchart TB
 
 | Canal | Comando | Auth |
 |---------|---------|------|
-| **CLI** | `argus chat`, `argus ask "…"` | Local user |
-| **Telegram** | `argus telegram` or `argus serve` | Owner-lock |
-| **HTTP** | `argus serve` → `POST /ask` | Bearer `ARGUS_HTTP_TOKEN` |
-| **MCP (Cursor)** | `argus mcp` in `mcp.json` | Local stdio |
-| **Arena** | `argus serve` → `/arena` | Public stats UI |
+| **CLI** | `./node_modules/.bin/argus chat`, `./node_modules/.bin/argus ask "…"` | Local user |
+| **Telegram** | `./node_modules/.bin/argus telegram` or `./node_modules/.bin/argus serve` | Owner-lock |
+| **HTTP** | `./node_modules/.bin/argus serve` → `POST /ask` | Bearer `ARGUS_HTTP_TOKEN` |
+| **MCP (Cursor)** | `./node_modules/.bin/argus mcp` in `mcp.json` | Local stdio |
+| **Arena** | `./node_modules/.bin/argus serve` → `/arena` | Public stats UI |
 
 Detalles: [channels.md](../channels.md).
 
 ### Cursor / Claude Desktop MCP
 
-```json
-{
-  "mcpServers": {
-    "argus": {
-      "command": "argus",
-      "args": ["mcp"]
-    }
-  }
-}
-```
+Usa la [configuración MCP local](../../README.md#run-as-mcp-server-stdio) para tu directorio de trabajo.
 
 Herramientas expuestas: `argus_ask`, `argus_status`.
 
@@ -238,23 +208,23 @@ Referencia completa: [mcp-oracles-capabilities.md](../mcp-oracles-capabilities.m
 |---------|---------|---------|
 | **Native** | `oracle_call`, `hub_invoke`, lottery | No |
 | **Third-party MCP** | filesystem, oracle-gateway | **Yes** |
-| **ARGUS as MCP** | `argus mcp` for other agents | You are the server |
+| **ARGUS as MCP** | `./node_modules/.bin/argus mcp` for other agents | You are the server |
 
 ### Diecisiete oracles (sin wallet)
 
 Platon · Chronos · Lattice · Murmuration · Lumen · Colony · Turing · Percola · Fermat · Ablation · Landauer · Sortes · Gauss · Aestus · Betti · Kantor · Fourier — todos vía `oracle_call` o CLI amigable:
 
 ```bash
-argus oracle list
-argus oracle flip-coin
-argus oracle trust-score --json '{"entity_id":"prod-example"}'
+./node_modules/.bin/argus oracle list
+./node_modules/.bin/argus oracle flip-coin
+./node_modules/.bin/argus oracle trust-score --json '{"entity_id":"prod-example"}'
 ```
 
 ### Hub tools (con wallet)
 
 ```bash
-argus economy discover "verifiable randomness" --budget 0.05
-argus economy register    # sell: mesh identity + endpoint
+./node_modules/.bin/argus economy discover "verifiable randomness" --budget 0.05
+./node_modules/.bin/argus economy register    # sell: mesh identity + endpoint
 ```
 
 Agent tools: `hub_discover`, `hub_invoke`, `subcontract_invoke` (invoke pagado necesita aprobación). Discovery filtra listados community por debajo de `ARGUS_MIN_HUB_TRUST` (por defecto `0.25`).
@@ -262,8 +232,8 @@ Agent tools: `hub_discover`, `hub_invoke`, `subcontract_invoke` (invoke pagado n
 ### Vender tu capability
 
 1. `ARGUS_WALLET_KEY` + `ARGUS_CRYPTO_ENABLED=1`
-2. `argus serve` and/or `argus mcp`
-3. `argus economy register` — mesh identity para P2P discovery
+2. `./node_modules/.bin/argus serve` and/or `./node_modules/.bin/argus mcp`
+3. `./node_modules/.bin/argus economy register` — mesh identity para P2P discovery
 4. **Capabilities HTTP de terceros:** stake + signed responses + `aimarket publish` — [quickstart desarrollador 15 min](../developer-guide/es.md) · [supply security](https://github.com/alexar76/aimarket-hub/blob/main/docs/supply-security.md)
 
 Ver [economy-integration.md](../economy-integration.md) · [Selling capabilities wiki](https://github.com/alexar76/argus/wiki/Selling-Capabilities).
@@ -303,9 +273,9 @@ def-pinning. La puerta `origin` distingue dos tipos de servidor: los que declara
 mientras que los declarados siempre pasan. `true` es el valor por defecto en un portátil,
 para que el descubrimiento por catálogo funcione desde la primera ejecución; en un host
 desatendido (`AIFACTORY_PROD=1`) ARGUS lo pasa a `false` por sí mismo salvo que
-`argus.config.json` lo indique, y `argus doctor` muestra ese cambio. Si no usa catálogos,
+`argus.config.json` lo indique, y `./node_modules/.bin/argus doctor` muestra ese cambio. Si no usa catálogos,
 póngalo en `false` también en el portátil. Ninguna puerta lee `oracleFamilyUrl` — es el
-endpoint del `LumenOracle` que usa `argus passport`.
+endpoint del `LumenOracle` que usa `./node_modules/.bin/argus passport`.
 
 #### Sandbox de procesos para servidores MCP stdio
 
@@ -342,13 +312,13 @@ no encuentra nada (Windows, Linux sin bubblewrap o dentro de un contenedor), en 
 portátil el servidor arranca sin aislamiento y con un aviso, y en un host desatendido
 (`AIFACTORY_PROD=1`) no arranca: allí use `docker`, sírvalo por HTTP o escriba
 `"mode": "none"` en ese servidor para aceptar que puede leer todo lo que lee ARGUS.
-`argus doctor` muestra el mecanismo de cada servidor stdio.
+`./node_modules/.bin/argus doctor` muestra el mecanismo de cada servidor stdio.
 
 ARGUS también pone fuera de alcance sus propios secretos: al arrancar se vuelve a
 ejecutar de modo que las claves pasadas por el entorno ya no estén en el entorno de
 arranque que `/proc/<pid>/environ` (Linux) y `sysctl` (macOS) muestran a cualquier
 proceso de su usuario (Node 22.15+; `ARGUS_SECRET_HANDOFF=0` lo desactiva).
-`argus doctor` lo indica en la línea `secrets:`.
+`./node_modules/.bin/argus doctor` lo indica en la línea `secrets:`.
 
 ### 8.3 Economy URLs (con crypto activo)
 
@@ -362,11 +332,11 @@ proceso de su usuario (Node 22.15+; `ARGUS_SECRET_HANDOFF=0` lo desactiva).
 
 ## 9 · Opcional: wallet y economía on-chain
 
-1. `argus keystore create` — vault cifrado en `~/.argus/keystore.json`
+1. `./node_modules/.bin/argus keystore create` — vault cifrado en `~/.argus/keystore.json`
 2. Configura `ARGUS_CRYPTO_ENABLED=1` en `.env`
 3. Financia wallet con USDC en **Base** para invokes pagados
-4. `argus economy register` — mesh identity para **vender** capabilities
-5. `argus economy` — channel status, discover, lottery
+4. `./node_modules/.bin/argus economy register` — mesh identity para **vender** capabilities
+5. `./node_modules/.bin/argus economy` — channel status, discover, lottery
 
 ![Flujo on-chain en Monitor](https://github.com/alexar76/alien-monitor/blob/main/docs/screenshots/06-transaction-flow.png)
 
@@ -376,7 +346,7 @@ Sin wallet, los comandos `economy` simplemente no están disponibles — no es u
 
 ## 10 · Agent Arena y visibilidad
 
-`argus serve` expone:
+`./node_modules/.bin/argus serve` expone:
 
 - `GET /health` — liveness abierto (Alien Monitor consulta esto)
 - `GET /arena` — XP, streaks, shareable card
@@ -388,14 +358,14 @@ Sin wallet, los comandos `economy` simplemente no están disponibles — no es u
 
 | Síntoma | Solución |
 |---------|-----|
-| `No LLM provider configured` | Añade `DEEPSEEK_API_KEY` o ejecuta Ollama; `argus setup` |
-| `argus: command not found` | Añade `$(npm prefix -g)/bin` a `PATH` |
+| `No LLM provider configured` | Añade `DEEPSEEK_API_KEY` o ejecuta Ollama; `./node_modules/.bin/argus setup` |
+| `./node_modules/.bin/argus` missing | Ejecuta la CLI local desde `~/.argus/agent`. Si no está instalada, sigue la [guía de inicio](../../README.md#quickstart). |
 | Telegram te ignora | Comprueba `ARGUS_TELEGRAM_OWNER_ID`; solo el owner puede mandar |
 | `/ask` devuelve 401 | Configura `ARGUS_HTTP_TOKEN`; envía `Authorization: Bearer …` |
-| MCP tool blocked | WARDEN lo rechazó — comprueba `argus warden scan` |
+| MCP tool blocked | WARDEN lo rechazó — comprueba `./node_modules/.bin/argus warden scan` |
 | Budget exceeded | Tarea detenida por diseño — sube límites o simplifica la tarea |
 
-Siempre ejecuta: **`argus doctor`**
+Siempre ejecuta: **`./node_modules/.bin/argus doctor`**
 
 ---
 
@@ -421,7 +391,7 @@ Self-hosted, budget-capped, MCP-security-vetted, wallet-native, ecosystem-aware.
   los componentes
 - [mcp-oracles-capabilities.md](../mcp-oracles-capabilities.md) — 17 oracles, MCP, selling
 - [killer-features.md](../killer-features.md) — core capabilities y stack dependencies
-- [Install script](https://magic-ai-factory.com/install) — comparte con amigos
+- [Guía de instalación](../../README.md#quickstart)
 
 ---
 

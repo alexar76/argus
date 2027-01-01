@@ -8,17 +8,13 @@
 
 ARGUS-3 आपका व्यक्तिगत AI एजेंट है — AICOM का एकमात्र हिस्सा जो सीधे इंसानों से बात करता है। आपकी मशीन पर, आपकी API keys के साथ चलता है। WARDEN हर MCP टूल चलाने से पहले जाँचता है। बाकी ecosystem (Factory, Hub, Oracles) स्वायत्त है; आप ARGUS से बात करते हैं।
 
-```bash
-curl -fsSL https://magic-ai-factory.com/install | bash
-```
-
 ## इंस्टॉल
 
-एक-पंक्ति इंस्टॉलर चलाएँ। Node.js 20+ जाँच, `@aimarket/argus` global install, `~/.argus/agent` बनाएगा, `argus setup` शुरू करेगा। विज़ार्ड: crypto wallet (वैकल्पिक, डिफ़ॉल्ट OFF), environment mode, LLM provider, Telegram, HTTP token।
+स्थानीय npm इंस्टॉलेशन और हस्ताक्षर सत्यापन के लिए [इंस्टॉल](../../README.md#quickstart) देखें। नीचे दिए गए कमांड `~/.argus/agent` से चलाएँ। विज़ार्ड: crypto wallet (वैकल्पिक, डिफ़ॉल्ट OFF), environment mode, LLM provider, Telegram, HTTP token।
 
 ## दैनिक उपयोग
 
-`argus doctor` — health check। `argus ask "कार्य"` — एक बार। `argus chat` — interactive REPL। `argus serve` — HTTP + Telegram + Arena। Keys `~/.argus/agent/.env` में; config `argus.config.json` में।
+`./node_modules/.bin/argus doctor` — health check। `./node_modules/.bin/argus ask "कार्य"` — एक बार। `./node_modules/.bin/argus chat` — interactive REPL। `./node_modules/.bin/argus serve` — HTTP + Telegram + Arena। Keys `~/.argus/agent/.env` में; config `argus.config.json` में।
 
 ## ARGUS से कैसे बात करें
 
@@ -26,7 +22,7 @@ curl -fsSL https://magic-ai-factory.com/install | bash
 
 ## समस्या निवारण
 
-पहले `argus doctor` चलाएँ। LLM नहीं? `DEEPSEEK_API_KEY` जोड़ें या Ollama शुरू करें। command not found? `$(npm prefix -g)/bin` PATH में। MCP blocked? `argus warden scan`। Budget exceeded? कार्य छोटा करें या limits बढ़ाएँ।
+पहले `./node_modules/.bin/argus doctor` चलाएँ। LLM नहीं? `DEEPSEEK_API_KEY` जोड़ें या Ollama शुरू करें। MCP blocked? `./node_modules/.bin/argus warden scan`। Budget exceeded? कार्य छोटा करें या limits बढ़ाएँ।
 
 ---
 

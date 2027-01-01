@@ -26,9 +26,7 @@ ARGUS وكيل ذكاء اصطناعي شخصي على جهازك — ليس م�
 
 ما زلت تريده؟
 
-```bash
-curl -fsSL https://magic-ai-factory.com/install | bash
-```
+[التثبيت](../../../README.md#quickstart)
 
 🎬 **[شاهد الرسوم المتحركة →](./cartoon.html?lang=ar)** · ~40s · subtitles in 20 languages
 

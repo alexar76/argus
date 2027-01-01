@@ -26,9 +26,7 @@ Tareas claras con meta: refactorizar un archivo, resumir un PDF, depurar un 502,
 
 ¿Lo quieres igual?
 
-```bash
-curl -fsSL https://magic-ai-factory.com/install | bash
-```
+[Instalación](../../../README.md#quickstart)
 
 🎬 **[Ver el cartoon animado →](./cartoon.html?lang=es)** · ~40s · subtitles in 20 languages
 

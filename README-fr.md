@@ -24,6 +24,10 @@ Il repose sur deux couches absentes des clients MCP typiques :
 
 ## Démarrage rapide
 
+Installez la version épinglée du paquet npm et vérifiez les signatures en suivant le [guide d’installation](README.md#quickstart).
+
+### Compilation depuis les sources
+
 ```bash
 cd argus && npm install && npm run build
 cp argus.config.example.json argus.config.json

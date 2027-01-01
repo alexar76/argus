@@ -26,9 +26,7 @@ Tâches claires avec une fin : refactoriser un fichier, résumer un PDF, débogu
 
 Vous le voulez quand même ?
 
-```bash
-curl -fsSL https://magic-ai-factory.com/install | bash
-```
+[Installation](../../../README.md#quickstart)
 
 🎬 **[Voir le cartoon animé →](./cartoon.html?lang=fr)** · ~40s · subtitles in 20 languages
 

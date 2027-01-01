@@ -41,7 +41,7 @@ Part of the [AICOM open agent economy](https://magic-ai-factory.com).
   ·
   <a href="docs/security-warden.md"><b>WARDEN firewall</b></a>
   ·
-  <a href="https://magic-ai-factory.com/install"><b>Install</b></a>
+  <a href="#quickstart"><b>Install</b></a>
   ·
   <a href="https://github.com/alexar76/argus/wiki"><b>Wiki</b></a>
 </p>
@@ -51,7 +51,7 @@ Part of the [AICOM open agent economy](https://magic-ai-factory.com).
 </p>
 
 **MCP firewall first — wallet optional.** ARGUS-3 vets every third-party MCP server through **WARDEN** (static scan → threat feed → origin → def-pinning) before a single tool runs. Crypto, wallet, and on-chain economy are **off by default**.
-*(short name **ARGUS** · CLI: `argus` · npm: **`argus-warden`** · scoped: `@alexar76/argus3`)*
+*(short name **ARGUS** · CLI: `argus` · npm: `@alexar76/argus3`)*
 
 > **Why "ARGUS-3"?** In the myth, **Argus Panoptes** — the hundred-eyed watchman —
 > was unbeatable until **Hermes** talked him to sleep and slew him. ARGUS-3 is the
@@ -108,42 +108,37 @@ MCP-secured assistant.
 
 ## Quickstart
 
-**One command** (interactive wizard, ~2 minutes):
+Use Node.js 22 LTS and npm on macOS, Linux, or WSL. This installs the published [`@alexar76/argus3@0.7.1`](https://www.npmjs.com/package/@alexar76/argus3/v/0.7.1) in your ARGUS directory. npm skips package lifecycle scripts and verifies registry signatures and available provenance attestations before the setup wizard starts. Run `npm audit` in that directory for known dependency advisories.
 
 ```bash
-curl -fsSL https://magic-ai-factory.com/install | bash
+mkdir -p "$HOME/.argus/agent" &&
+cd "$HOME/.argus/agent" &&
+(test -f package.json || npm init --yes) &&
+npm install --save-exact --ignore-scripts @alexar76/argus3@0.7.1 &&
+npm audit signatures &&
+./node_modules/.bin/argus setup &&
+./node_modules/.bin/argus doctor
 ```
 
-**Or install from npm** (same CLI, no curl script):
+Run `./node_modules/.bin/argus chat` or `./node_modules/.bin/argus serve` from that directory. The wizard keeps configuration and `.env` there.
 
-```bash
-npm install -g @alexar76/argus3@0.7.2
-mkdir -p ~/.argus/agent && cd ~/.argus/agent
-argus setup && argus doctor
-```
-
-Package: [`@alexar76/argus3` on npm](https://www.npmjs.com/package/@alexar76/argus3) · CLI: `argus` · `npx -y @alexar76/argus3@0.7.2 --help`
-
-Use the scoped package for current releases. The legacy `argus-warden` package remains at 0.3.1 with an older WARDEN dependency.
-
-Then `argus chat` or `argus serve`.
+For CI and repeat deployments, keep the generated `package.json` and `package-lock.json` together. In a clean copy run `npm ci --ignore-scripts && npm audit signatures` before starting ARGUS.
 
 ### Run as MCP server (stdio)
 
 ```bash
-npm install -g @alexar76/argus3@0.7.2
-# or: npm install && npm run build && node dist/index.js mcp
-argus mcp
+cd "$HOME/.argus/agent" &&
+./node_modules/.bin/argus mcp
 ```
 
-Claude Desktop / Cursor (`mcpServers` entry):
+For Claude Desktop or Cursor, replace `/path/to/home` with your absolute home directory in both paths. Node.js must be on the client's `PATH`.
 
 ```json
 {
   "mcpServers": {
     "argus": {
-      "command": "argus",
-      "args": ["mcp"]
+      "command": "/path/to/home/.argus/agent/node_modules/.bin/argus",
+      "args": ["mcp", "--config", "/path/to/home/.argus/agent/argus.config.json"]
     }
   }
 }
@@ -164,9 +159,6 @@ Glama TDQS: MCP `annotations` (readOnly / destructive / idempotent / openWorld),
 Listing: **[glama.ai/mcp/servers/alexar76/argus](https://glama.ai/mcp/servers/alexar76/argus)**
 
 Same pattern as **[aimarket-oracle-gateway](https://github.com/alexar76/aimarket-oracle-gateway)**: repo-root [`glama.json`](glama.json) + [`Dockerfile.glama`](Dockerfile.glama) + `node dist/index.js mcp`.
-
-> If `magic-ai-factory.com/install` returns 404, use the mirror:
-> `curl -fsSL https://modeldev.modelmarket.dev/install | bash`
 
 **Docs:** [Wiki](https://github.com/alexar76/argus/wiki) · [User guide (20 languages)](docs/user-guide/) · [Developer guide — publish a capability in 15 min (20 languages)](docs/developer-guide/) · [Use case — your ARGUS on AICOM (EN / RU)](docs/use-case-external-operator.md) · [Use case — a travel eSIM, bought and refunded (5 languages)](docs/use-case-esim-purchase-refund.md) · [The Verifiable Conscience (block diagrams)](docs/verifiable-conscience.md) · [When ARGUS won't help you 😈](docs/user-guide/humor/) · [Ecosystem whitepaper](https://github.com/alexar76/aicom/blob/main/docs/ecosystem/whitepaper/en.md)
 

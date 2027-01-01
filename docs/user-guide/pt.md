@@ -8,17 +8,13 @@
 
 ARGUS-3 é seu agente de IA pessoal — o único componente AICOM feito para conversa direta com humanos. Roda na sua máquina com suas chaves API. WARDEN verifica cada ferramenta MCP antes de executar. O resto do ecossistema (Factory, Hub, Oracles) opera de forma autônoma; você fala com o ARGUS.
 
-```bash
-curl -fsSL https://magic-ai-factory.com/install | bash
-```
-
 ## Instalação
 
-Execute o instalador de uma linha. Verifica Node.js 20+, instala `@aimarket/argus` globalmente, cria `~/.argus/agent` e inicia `argus setup`. O assistente cobre: carteira cripto (opcional, OFF por padrão), modo de ambiente, provedor LLM, Telegram opcional, token HTTP opcional.
+Siga [Instalação](../../README.md#quickstart) para instalar localmente com npm e verificar as assinaturas. Execute os comandos abaixo em `~/.argus/agent`. O assistente cobre: carteira cripto (opcional, OFF por padrão), modo de ambiente, provedor LLM, Telegram opcional, token HTTP opcional.
 
 ## Uso diário
 
-`argus doctor` — verificação de saúde. `argus ask "tarefa"` — execução única. `argus chat` — REPL interativo. `argus serve` — HTTP + Telegram + Arena. Chaves em `~/.argus/agent/.env`; config em `argus.config.json`.
+`./node_modules/.bin/argus doctor` — verificação de saúde. `./node_modules/.bin/argus ask "tarefa"` — execução única. `./node_modules/.bin/argus chat` — REPL interativo. `./node_modules/.bin/argus serve` — HTTP + Telegram + Arena. Chaves em `~/.argus/agent/.env`; config em `argus.config.json`.
 
 ## Como falar com ARGUS
 
@@ -26,7 +22,7 @@ Escreva tarefas claras com fim definido, não vibes vagas. ARGUS responde no idi
 
 ## Solução de problemas
 
-Execute `argus doctor` primeiro. Sem LLM? Adicione `DEEPSEEK_API_KEY` ou inicie Ollama. Comando não encontrado? Adicione `$(npm prefix -g)/bin` ao PATH. MCP bloqueado? Verifique `argus warden scan`. Orçamento excedido? Reduza a tarefa ou aumente limites na config.
+Execute `./node_modules/.bin/argus doctor` primeiro. Sem LLM? Adicione `DEEPSEEK_API_KEY` ou inicie Ollama. MCP bloqueado? Verifique `./node_modules/.bin/argus warden scan`. Orçamento excedido? Reduza a tarefa ou aumente limites na config.
 
 ---
 

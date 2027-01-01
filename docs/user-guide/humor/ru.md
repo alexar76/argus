@@ -26,9 +26,7 @@ ARGUS — персональный AI-агент на вашей машине. �
 
 Всё равно хотите?
 
-```bash
-curl -fsSL https://magic-ai-factory.com/install | bash
-```
+[Установка](../../../README.md#quickstart)
 
 🎬 **[Смотреть анимированный мульт →](./cartoon.html?lang=ru)** · ~40s · subtitles in 20 languages
 

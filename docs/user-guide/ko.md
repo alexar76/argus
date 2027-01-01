@@ -8,17 +8,13 @@
 
 ARGUS-3는 개인 AI 에이전트 — 인간과 직접 대화하도록 만든 유일한 AICOM 구성요소입니다. 내 컴퓨터에서 내 API 키로 실행됩니다. WARDEN은 MCP 도구를 실행 전 검사합니다. Factory, Hub, Oracles 등 나머지는 자율 운영; 당신은 ARGUS와 대화합니다.
 
-```bash
-curl -fsSL https://magic-ai-factory.com/install | bash
-```
-
 ## 설치
 
-한 줄 설치 명령 실행. Node.js 20+ 확인, `@aimarket/argus` 전역 설치, `~/.argus/agent` 생성, `argus setup` 시작. 마법사: crypto 지갑(선택, 기본 OFF), 환경 모드, LLM 제공자, Telegram, HTTP 토큰.
+[설치](../../README.md#quickstart)에 따라 npm으로 로컬에 설치하고 서명을 확인하세요. 아래 명령은 `~/.argus/agent`에서 실행하세요. 마법사: crypto 지갑(선택, 기본 OFF), 환경 모드, LLM 제공자, Telegram, HTTP 토큰.
 
 ## 일상 사용
 
-`argus doctor` — 상태 점검. `argus ask "작업"` — 일회성. `argus chat` — 대화형 REPL. `argus serve` — HTTP + Telegram + Arena. 키는 `~/.argus/agent/.env`, 설정은 `argus.config.json`.
+`./node_modules/.bin/argus doctor` — 상태 점검. `./node_modules/.bin/argus ask "작업"` — 일회성. `./node_modules/.bin/argus chat` — 대화형 REPL. `./node_modules/.bin/argus serve` — HTTP + Telegram + Arena. 키는 `~/.argus/agent/.env`, 설정은 `argus.config.json`.
 
 ## ARGUS와 대화하는 법
 
@@ -26,7 +22,7 @@ curl -fsSL https://magic-ai-factory.com/install | bash
 
 ## 문제 해결
 
-먼저 `argus doctor` 실행. LLM 없음? `DEEPSEEK_API_KEY` 추가 또는 Ollama 시작. command not found? `$(npm prefix -g)/bin`을 PATH에. MCP 차단? `argus warden scan`. 예산 초과? 작업 범위 줄이거나 설정에서 한도 올리기.
+먼저 `./node_modules/.bin/argus doctor` 실행. LLM 없음? `DEEPSEEK_API_KEY` 추가 또는 Ollama 시작. MCP 차단? `./node_modules/.bin/argus warden scan`. 예산 초과? 작업 범위 줄이거나 설정에서 한도 올리기.
 
 ---
 

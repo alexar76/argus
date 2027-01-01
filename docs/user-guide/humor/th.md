@@ -26,9 +26,7 @@ ARGUS คือเอเจนต์ AI ส่วนตัวบนเครื�
 
 ยังอยากได้อยู่ไหม?
 
-```bash
-curl -fsSL https://magic-ai-factory.com/install | bash
-```
+[ติดตั้ง](../../../README.md#quickstart)
 
 🎬 **[ดูการ์ตูนแอนิเมชัน →](./cartoon.html?lang=th)** · ~40s · subtitles in 20 languages
 

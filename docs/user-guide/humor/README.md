@@ -29,5 +29,4 @@
 | nl | Nederlands | [nl.md](./nl.md) |
 | fa | فارسی | [fa.md](./fa.md) |
 
-Linked from every [user guide](../README.md) · Install anyway:
-`curl -fsSL https://magic-ai-factory.com/install | bash`
+Linked from every [user guide](../README.md) · [Install ARGUS](../../../README.md#quickstart)

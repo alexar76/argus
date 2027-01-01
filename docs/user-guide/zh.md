@@ -8,17 +8,13 @@
 
 ARGUS-3 是您的个人 AI 智能体——AICOM 生态中唯一面向人类对话的组件。运行在您的机器上，使用您的 API 密钥。WARDEN 会在每个 MCP 工具运行前进行审查。Factory、Hub、Oracles 等其余部分自主运行；您通过 ARGUS 交互。
 
-```bash
-curl -fsSL https://magic-ai-factory.com/install | bash
-```
-
 ## 安装
 
-运行一行安装命令。检查 Node.js 20+，全局安装 `@aimarket/argus`，创建 `~/.argus/agent`，启动 `argus setup`。向导涵盖：加密钱包（可选，默认关闭）、环境模式（`live`/`uni`/`test`）、LLM 提供商、可选 Telegram、可选 HTTP 令牌。
+按照[安装](../../README.md#quickstart)使用 npm 在本地安装并验证签名。请在 `~/.argus/agent` 目录中运行下列命令。 向导涵盖：加密钱包（可选，默认关闭）、环境模式（`live`/`uni`/`test`）、LLM 提供商、可选 Telegram、可选 HTTP 令牌。
 
 ## 日常使用
 
-`argus doctor` — 健康检查。`argus ask "任务"` — 单次执行。`argus chat` — 交互式 REPL。`argus serve` — HTTP + Telegram + Arena。密钥在 `~/.argus/agent/.env`，配置在 `argus.config.json`。
+`./node_modules/.bin/argus doctor` — 健康检查。`./node_modules/.bin/argus ask "任务"` — 单次执行。`./node_modules/.bin/argus chat` — 交互式 REPL。`./node_modules/.bin/argus serve` — HTTP + Telegram + Arena。密钥在 `~/.argus/agent/.env`，配置在 `argus.config.json`。
 
 ## 如何与 ARGUS 对话
 
@@ -26,7 +22,7 @@ curl -fsSL https://magic-ai-factory.com/install | bash
 
 ## 故障排除
 
-先运行 `argus doctor`。没有 LLM？添加 `DEEPSEEK_API_KEY` 或启动 Ollama。找不到命令？将 `$(npm prefix -g)/bin` 加入 PATH。MCP 被拦？检查 `argus warden scan`。超出预算？缩小任务或提高配置中的限制。
+先运行 `./node_modules/.bin/argus doctor`。没有 LLM？添加 `DEEPSEEK_API_KEY` 或启动 Ollama。MCP 被拦？检查 `./node_modules/.bin/argus warden scan`。超出预算？缩小任务或提高配置中的限制。
 
 ---
 

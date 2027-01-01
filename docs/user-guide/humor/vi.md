@@ -26,9 +26,7 @@ Nhiệm vụ rõ với đích đến: refactor file, tóm tắt PDF, debug 502, 
 
 Vẫn muốn cài?
 
-```bash
-curl -fsSL https://magic-ai-factory.com/install | bash
-```
+[Cài đặt](../../../README.md#quickstart)
 
 🎬 **[Xem hoạt hình →](./cartoon.html?lang=vi)** · ~40s · subtitles in 20 languages
 

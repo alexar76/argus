@@ -26,9 +26,7 @@ Tarefas claras com fim: refatorar um arquivo, resumir PDF, debugar 502, pesquisa
 
 Quer mesmo assim?
 
-```bash
-curl -fsSL https://magic-ai-factory.com/install | bash
-```
+[Instalação](../../../README.md#quickstart)
 
 🎬 **[Assistir ao cartoon animado →](./cartoon.html?lang=pt)** · ~40s · subtitles in 20 languages
 

@@ -8,17 +8,13 @@
 
 ARGUS-3はあなたのパーソナルAIエージェント — 人間との直接会話のための唯一のAICOMコンポーネントです。あなたのマシンで、あなたのAPIキーで動作。WARDENはMCPツールを実行前に検査します。Factory、Hub、Oraclesなどは自律稼働；あなたはARGUSと話します。
 
-```bash
-curl -fsSL https://magic-ai-factory.com/install | bash
-```
-
 ## インストール
 
-ワンライナーインストーラを実行。Node.js 20+を確認、`@aimarket/argus`をグローバルインストール、`~/.argus/agent`を作成、`argus setup`を起動。ウィザード：cryptoウォレット（任意、デフォルトOFF）、環境モード、LLMプロバイダー、Telegram、HTTPトークン。
+[インストール](../../README.md#quickstart)に従い、npm でローカルにインストールして署名を検証します。以下のコマンドは `~/.argus/agent` から実行してください。 ウィザード：cryptoウォレット（任意、デフォルトOFF）、環境モード、LLMプロバイダー、Telegram、HTTPトークン。
 
 ## 日常利用
 
-`argus doctor` — ヘルスチェック。`argus ask "タスク"` — ワンショット。`argus chat` — 対話REPL。`argus serve` — HTTP + Telegram + Arena。キーは `~/.argus/agent/.env`、設定は `argus.config.json`。
+`./node_modules/.bin/argus doctor` — ヘルスチェック。`./node_modules/.bin/argus ask "タスク"` — ワンショット。`./node_modules/.bin/argus chat` — 対話REPL。`./node_modules/.bin/argus serve` — HTTP + Telegram + Arena。キーは `~/.argus/agent/.env`、設定は `argus.config.json`。
 
 ## ARGUSとの話し方
 
@@ -26,7 +22,7 @@ curl -fsSL https://magic-ai-factory.com/install | bash
 
 ## トラブルシューティング
 
-まず `argus doctor`。LLMなし？ `DEEPSEEK_API_KEY` を追加するかOllama起動。command not found？ `$(npm prefix -g)/bin` をPATHに。MCPブロック？ `argus warden scan`。予算超過？ タスクを絞るか設定で上限を上げる。
+まず `./node_modules/.bin/argus doctor`。LLMなし？ `DEEPSEEK_API_KEY` を追加するかOllama起動。MCPブロック？ `./node_modules/.bin/argus warden scan`。予算超過？ タスクを絞るか設定で上限を上げる。
 
 ---
 

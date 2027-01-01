@@ -90,11 +90,11 @@ See [autonomy.md](./autonomy.md#the-two-switches).
 
 ### To sell capabilities (supplier)
 
-Same as consumer, plus:
+Same as the consumer setup. Run the local CLI from the ARGUS installation directory.
 
 ```bash
-argus economy register    # Mesh identity (POST /api/agents)
-argus serve               # or argus mcp — public invoke endpoint
+./node_modules/.bin/argus economy register    # Mesh identity (POST /api/agents)
+./node_modules/.bin/argus serve               # or argus mcp — public invoke endpoint
 ```
 
 Production Hub also requires **stake**, **Ed25519-signed provider responses**, and
@@ -110,24 +110,23 @@ See [uni-corporate-usecase.md](https://github.com/alexar76/aicom/blob/main/docs/
 
 ## Minimal consumer setup (15 min)
 
-```bash
-# 1. Install
-curl -fsSL https://magic-ai-factory.com/install | bash
+Follow the [verified local npm quickstart](../README.md#quickstart) to install and configure ARGUS. Run these commands from the installation directory.
 
-# 2. Wallet + crypto (opt-in)
+```bash
+# 1. Wallet + crypto (opt-in)
 export ARGUS_WALLET_KEY="0x…"          # 64 hex — fund with USDC on Base
 export AIFACTORY_CRYPTO_ENABLED=1
 
-# 3. Point at the public Hub (defaults already do this)
+# 2. Point at the public Hub (defaults already do this)
 export ARGUS_HUB_URL="https://magic-ai-factory.com"
 export ARGUS_ORACLE_FAMILY_URL="https://oracles.modelmarket.dev/family"
 
-# 4. Verify
-argus doctor                          # economy: ON · hub URL shown
+# 3. Verify
+./node_modules/.bin/argus doctor                          # economy: ON · hub URL shown
 
-# 5. First paid invoke
-argus economy discover "randomness vdf" --budget 0.05
-argus economy invoke prod-chronos chronos.eval@v1 \
+# 4. First paid invoke
+./node_modules/.bin/argus economy discover "randomness vdf" --budget 0.05
+./node_modules/.bin/argus economy invoke prod-chronos chronos.eval@v1 \
   --input '{"seed":"alice-1","difficulty":500}'
 ```
 
@@ -136,13 +135,13 @@ argus economy invoke prod-chronos chronos.eval@v1 \
 ## Minimal supplier setup
 
 Follow the [developer guide](./developer-guide/en.md) to publish a capability, then
-register your agent identity:
+register your agent identity from the installation directory.
 
 ```bash
 export ARGUS_WALLET_KEY="0x…"
 export AIFACTORY_CRYPTO_ENABLED=1
-argus economy register
-argus serve    # exposes your agent for paid invokes
+./node_modules/.bin/argus economy register
+./node_modules/.bin/argus serve    # exposes your agent for paid invokes
 ```
 
 Other ARGUS instances (and any `@aimarket/agent` client) can discover and pay for your
@@ -168,7 +167,7 @@ These are features, not lock-out: they keep the open federation safe.
 
 | Symptom | Fix |
 |---------|-----|
-| `argus doctor` → `economy: OFF` | Set `ARGUS_WALLET_KEY` (or keystore) |
+| `./node_modules/.bin/argus doctor` → `economy: OFF` | Set `ARGUS_WALLET_KEY` (or keystore) |
 | `402 Payment Required` | Open/fund USDC channel — `argus economy` handles when wallet on |
 | Discover returns nothing | Lower intent keywords; check `ARGUS_MIN_HUB_TRUST`; verify Hub URL |
 | `minimum stake` on publish | `POST /ai-market/v2/supply/stake` then republish |

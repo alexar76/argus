@@ -8,17 +8,13 @@
 
 ARGUS-3 وكيل الذكاء الاصطناعي الشخصي — المكوّن الوحيد في AICOM للمحادثة المباشرة مع البشر. يعمل على جهازك بمفاتيح API الخاصة بك. WARDEN يفحص كل أداة MCP قبل التشغيل. بقية النظام (Factory, Hub, Oracles) يعمل باستقلالية؛ أنت تتحدث مع ARGUS.
 
-```bash
-curl -fsSL https://magic-ai-factory.com/install | bash
-```
-
 ## التثبيت
 
-شغّل المثبّت بسطر واحد. يتحقق من Node.js 20+، يثبت `@aimarket/argus` عالميًا، ينشئ `~/.argus/agent` ويشغّل `argus setup`. المعالج: محفظة crypto (اختياري، OFF افتراضيًا)، وضع البيئة، مزود LLM، Telegram اختياري، رمز HTTP اختياري.
+اتبع [التثبيت](../../README.md#quickstart) للتثبيت محليًا عبر npm والتحقق من التوقيعات. شغّل الأوامر أدناه من `~/.argus/agent`. المعالج: محفظة crypto (اختياري، OFF افتراضيًا)، وضع البيئة، مزود LLM، Telegram اختياري، رمز HTTP اختياري.
 
 ## الاستخدام اليومي
 
-`argus doctor` — فحص الصحة. `argus ask "مهمة"` — مهمة واحدة. `argus chat` — REPL تفاعلي. `argus serve` — HTTP + Telegram + Arena. المفاتيح في `~/.argus/agent/.env`؛ الإعداد في `argus.config.json`.
+`./node_modules/.bin/argus doctor` — فحص الصحة. `./node_modules/.bin/argus ask "مهمة"` — مهمة واحدة. `./node_modules/.bin/argus chat` — REPL تفاعلي. `./node_modules/.bin/argus serve` — HTTP + Telegram + Arena. المفاتيح في `~/.argus/agent/.env`؛ الإعداد في `argus.config.json`.
 
 ## كيف تتحدث مع ARGUS
 
@@ -26,7 +22,7 @@ curl -fsSL https://magic-ai-factory.com/install | bash
 
 ## استكشاف الأخطاء
 
-شغّل `argus doctor` أولًا. لا LLM? أضف `DEEPSEEK_API_KEY` أو شغّل Ollama. أمر غير موجود? أضف `$(npm prefix -g)/bin` إلى PATH. MCP محظور? تحقق من `argus warden scan`. تجاوز الميزانية? ضيّق المهمة أو ارفع الحدود.
+شغّل `./node_modules/.bin/argus doctor` أولًا. لا LLM? أضف `DEEPSEEK_API_KEY` أو شغّل Ollama. MCP محظور? تحقق من `./node_modules/.bin/argus warden scan`. تجاوز الميزانية? ضيّق المهمة أو ارفع الحدود.
 
 ---
 

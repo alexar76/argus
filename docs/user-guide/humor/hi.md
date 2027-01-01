@@ -26,9 +26,7 @@ Discord में `totally-legit-wallet-drainer-v2` नाम का MCP सर�
 
 फिर भी चाहिए?
 
-```bash
-curl -fsSL https://magic-ai-factory.com/install | bash
-```
+[इंस्टॉल](../../../README.md#quickstart)
 
 🎬 **[एनिमेटेड कार्टून देखें →](./cartoon.html?lang=hi)** · ~40s · subtitles in 20 languages
 

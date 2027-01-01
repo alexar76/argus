@@ -8,17 +8,13 @@
 
 ARGUS-3 is je persoonlijke AI-agent — het enige AICOM-onderdeel voor direct menselijk gesprek. Draait op jouw machine met jouw API-sleutels. WARDEN controleert elke MCP-tool vóór uitvoering. De rest van het ecosysteem (Factory, Hub, Oracles) werkt autonoom; jij praat met ARGUS.
 
-```bash
-curl -fsSL https://magic-ai-factory.com/install | bash
-```
-
 ## Installatie
 
-Voer de one-liner installer uit. Controleert Node.js 20+, installeert `@aimarket/argus` globaal, maakt `~/.argus/agent` aan en start `argus setup`. Wizard: crypto-wallet (optioneel, standaard UIT), omgevingsmodus, LLM-provider, optionele Telegram, HTTP-token.
+Volg [Installatie](../../README.md#quickstart) om ARGUS lokaal met npm te installeren en de handtekeningen te controleren. Voer de opdrachten hieronder uit vanuit `~/.argus/agent`. Wizard: crypto-wallet (optioneel, standaard UIT), omgevingsmodus, LLM-provider, optionele Telegram, HTTP-token.
 
 ## Dagelijks gebruik
 
-`argus doctor` — gezondheidscheck. `argus ask "taak"` — eenmalig. `argus chat` — interactieve REPL. `argus serve` — HTTP + Telegram + Arena. Sleutels in `~/.argus/agent/.env`; config in `argus.config.json`.
+`./node_modules/.bin/argus doctor` — gezondheidscheck. `./node_modules/.bin/argus ask "taak"` — eenmalig. `./node_modules/.bin/argus chat` — interactieve REPL. `./node_modules/.bin/argus serve` — HTTP + Telegram + Arena. Sleutels in `~/.argus/agent/.env`; config in `argus.config.json`.
 
 ## Hoe met ARGUS praten
 
@@ -26,7 +22,7 @@ Schrijf duidelijke taken met een eindpunt, geen vage vibes. ARGUS antwoordt in j
 
 ## Probleemoplossing
 
-Run eerst `argus doctor`. Geen LLM? Voeg `DEEPSEEK_API_KEY` toe of start Ollama. command not found? Voeg `$(npm prefix -g)/bin` toe aan PATH. MCP geblokkeerd? Check `argus warden scan`. Budget overschreden? Verklein de taak of verhoog limieten.
+Run eerst `./node_modules/.bin/argus doctor`. Geen LLM? Voeg `DEEPSEEK_API_KEY` toe of start Ollama. MCP geblokkeerd? Check `./node_modules/.bin/argus warden scan`. Budget overschreden? Verklein de taak of verhoog limieten.
 
 ---
 

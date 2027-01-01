@@ -8,17 +8,13 @@
 
 ARGUS-3 kişisel AI ajantınızdır — doğrudan insan konuşması için tek AICOM bileşeni. Makinenizde, API anahtarlarınızla çalışır. WARDEN her MCP aracını çalıştırmadan önce inceler. Ekosistemin geri kalanı (Factory, Hub, Oracles) özerk; siz ARGUS ile konuşursunuz.
 
-```bash
-curl -fsSL https://magic-ai-factory.com/install | bash
-```
-
 ## Kurulum
 
-Tek satırlık kurulumu çalıştırın. Node.js 20+ kontrol, `@aimarket/argus` global kurulum, `~/.argus/agent` oluşturma, `argus setup` başlatma. Sihirbaz: crypto cüzdan (isteğe bağlı, varsayılan KAPALI), ortam modu, LLM sağlayıcı, Telegram, HTTP token.
+ARGUS’u npm ile yerel olarak kurmak ve imzaları doğrulamak için [Kurulum](../../README.md#quickstart) bölümünü izleyin. Aşağıdaki komutları `~/.argus/agent` dizininden çalıştırın. Sihirbaz: crypto cüzdan (isteğe bağlı, varsayılan KAPALI), ortam modu, LLM sağlayıcı, Telegram, HTTP token.
 
 ## Günlük kullanım
 
-`argus doctor` — sağlık kontrolü. `argus ask "görev"` — tek seferlik. `argus chat` — etkileşimli REPL. `argus serve` — HTTP + Telegram + Arena. Anahtarlar `~/.argus/agent/.env`; yapılandırma `argus.config.json`.
+`./node_modules/.bin/argus doctor` — sağlık kontrolü. `./node_modules/.bin/argus ask "görev"` — tek seferlik. `./node_modules/.bin/argus chat` — etkileşimli REPL. `./node_modules/.bin/argus serve` — HTTP + Telegram + Arena. Anahtarlar `~/.argus/agent/.env`; yapılandırma `argus.config.json`.
 
 ## ARGUS ile nasıl konuşulur
 
@@ -26,7 +22,7 @@ Bitiş çizgisi net görevler yazın, belirsiz vibe'lar değil. ARGUS kullandı�
 
 ## Sorun giderme
 
-Önce `argus doctor` çalıştırın. LLM yok mu? `DEEPSEEK_API_KEY` ekleyin veya Ollama başlatın. command not found? `$(npm prefix -g)/bin` PATH'e. MCP engellendi mi? `argus warden scan`. Bütçe aşıldı mı? Görevi daraltın veya limitleri artırın.
+Önce `./node_modules/.bin/argus doctor` çalıştırın. LLM yok mu? `DEEPSEEK_API_KEY` ekleyin veya Ollama başlatın. MCP engellendi mi? `./node_modules/.bin/argus warden scan`. Bütçe aşıldı mı? Görevi daraltın veya limitleri artırın.
 
 ---
 

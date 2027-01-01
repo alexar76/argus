@@ -26,9 +26,7 @@ Discord에서 `totally-legit-wallet-drainer-v2` MCP 서버를 찾아 URL을 붙�
 
 그래도 원하나?
 
-```bash
-curl -fsSL https://magic-ai-factory.com/install | bash
-```
+[설치](../../../README.md#quickstart)
 
 🎬 **[애니메이션 보기 →](./cartoon.html?lang=ko)** · ~40s · subtitles in 20 languages
 

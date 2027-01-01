@@ -26,9 +26,7 @@ Discordで `totally-legit-wallet-drainer-v2` というMCPサーバーを見つ�
 
 それでも欲しい？
 
-```bash
-curl -fsSL https://magic-ai-factory.com/install | bash
-```
+[インストール](../../../README.md#quickstart)
 
 🎬 **[アニメーションを見る →](./cartoon.html?lang=ja)** · ~40s · subtitles in 20 languages
 

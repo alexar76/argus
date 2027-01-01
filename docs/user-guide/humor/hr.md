@@ -26,9 +26,7 @@ Jasni zadaci s ciljem: refaktor datoteke, sažetak PDF-a, debug 502, tablica pet
 
 Ipak želite?
 
-```bash
-curl -fsSL https://magic-ai-factory.com/install | bash
-```
+[Instalacija](../../../README.md#quickstart)
 
 🎬 **[Pogledaj animirani cartoon →](./cartoon.html?lang=hr)** · ~40s · subtitles in 20 languages
 

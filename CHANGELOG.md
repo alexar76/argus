@@ -8,6 +8,8 @@ All notable changes to ARGUS-3 (`@alexar76/argus3`, CLI `argus`, npm `argus-ward
   is of 31 December 2026 (242,771 packages) and has Datadog's dataset as its second source; what only that source names is
   reported and does not stop a server.
 - `hono` 4.13.28.
+- `mailparser` 3.15.17 removes the `html-to-text` dependency chain that pulled in affected versions of `domutils` in consumer installs. ARGUS also pins `nodemailer` 11.4.1, the version used by mailparser.
+- The x402 bundle ships `viem` 2.58.19 with its exact `ws` 8.23.4 dependency. Fresh npm installs resolve the patched WebSocket package without consumer overrides.
 - **Correction to 0.7.1.** Its notes said that ARGUS checks the age of a package, withdrawn versions and today's signed list
   before a server starts. It does not: those checks ask the network, and only WARDEN's own `scan`, `wrap` and `protect` make
   them. ARGUS compares the launch line with the list inside the WARDEN package it was installed with.

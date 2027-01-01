@@ -2,11 +2,8 @@ import { readFileSync } from "node:fs";
 import { simpleParser } from "mailparser";
 import { describe, expect, it } from "vitest";
 
-// A code mail is often HTML only. mailparser then makes `text` with html-to-text, which parses the
-// HTML with htmlparser2 and domutils. domutils up to 4.0.2 has two published denial-of-service
-// advisories (GHSA-42h4-gpjh-8xhf, GHSA-qx47-vpjg-465w) and no 3.x release fixes them, so
-// package.json pins htmlparser2 12 for the whole tree (it takes domutils 4.1 or later). These tests
-// hold both halves: the lock file stays on the fixed line, and an HTML mail still reads the same.
+// HTML-only messages still need a plain-text body for extraction. Keep the
+// parser's legacy html-to-text dependency out of ARGUS's release tree.
 
 // The options parsedSource (src/mail/transport.ts) passes for every inbound message.
 const OPTIONS = { skipImageLinks: true, skipTextToHtml: true } as const;
@@ -22,35 +19,14 @@ async function textOf(html: string): Promise<string> {
   return (await simpleParser(htmlMail(html), OPTIONS)).text ?? "";
 }
 
-function numeric(version: string): number[] {
-  return version.split(".").map(part => Number.parseInt(part, 10));
-}
-
-function atLeast(version: string, floor: string): boolean {
-  const [a, b] = [numeric(version), numeric(floor)];
-  for (let i = 0; i < 3; i++) {
-    if ((a[i] ?? 0) !== (b[i] ?? 0)) return (a[i] ?? 0) > (b[i] ?? 0);
-  }
-  return true;
-}
-
 describe("HTML mail body", () => {
-  it("keeps every locked copy of the HTML parser chain on a fixed release", () => {
+  it("locks mailparser to a release without the legacy HTML converter", () => {
     const lock = JSON.parse(readFileSync(new URL("../package-lock.json", import.meta.url), "utf8")) as {
-      packages: Record<string, { version?: string }>;
+      packages: Record<string, { dependencies?: Record<string, string> }>;
     };
-    const floors: Record<string, string> = { domutils: "4.1.0", htmlparser2: "12.0.0" };
-    const seen: Record<string, string[]> = { domutils: [], htmlparser2: [] };
-    for (const [path, entry] of Object.entries(lock.packages)) {
-      const name = path.split("node_modules/").pop() ?? "";
-      if (name in floors && entry.version) {
-        seen[name]?.push(entry.version);
-        expect(atLeast(entry.version, floors[name] ?? ""), `${path} is ${entry.version}`).toBe(true);
-      }
-    }
-    // mailparser brings both; none found would mean the check looks at nothing.
-    expect(seen.domutils?.length).toBeGreaterThan(0);
-    expect(seen.htmlparser2?.length).toBeGreaterThan(0);
+    const dependencies = lock.packages["node_modules/mailparser"]?.dependencies;
+    expect(dependencies).toBeDefined();
+    expect(dependencies).not.toHaveProperty("html-to-text");
   });
 
   it("reads the code out of an HTML-only message", async () => {

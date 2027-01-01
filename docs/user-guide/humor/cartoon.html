@@ -50,7 +50,7 @@ footer a{color:var(--cyan);text-decoration:none}
 .eye-logo{filter:drop-shadow(0 0 24px rgba(54,230,255,.55))}
 .end-card{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;z-index:10;background:rgba(5,6,15,.88);opacity:0;pointer-events:none;transition:opacity .6s}
 .end-card.show{opacity:1;pointer-events:auto}
-.end-card code{font-size:11px;background:rgba(54,230,255,.1);padding:10px 14px;border-radius:10px;border:1px solid var(--line);color:var(--cyan);display:block;margin:12px 0;max-width:90%;overflow-x:auto}
+.end-card a{font-size:11px;background:rgba(54,230,255,.1);padding:10px 14px;border-radius:10px;border:1px solid var(--line);color:var(--cyan);display:block;margin:12px 0}
 .glitch-overlay{position:absolute;inset:0;z-index:5;pointer-events:none;mix-blend-mode:screen;opacity:0;background:linear-gradient(90deg,rgba(54,230,255,.3),rgba(255,93,177,.3));transition:opacity .08s}
 </style>
 </head>
@@ -82,7 +82,7 @@ footer a{color:var(--cyan);text-decoration:none}
     <div class="end-card" id="endCard">
       <div style="font-size:48px">✅</div>
       <h2 id="endTitle" style="margin:8px 0;color:var(--green);font-family:var(--mono)">Scoped tasks work.</h2>
-      <code id="endCmd">curl -fsSL https://magic-ai-factory.com/install | bash</code>
+      <a id="endInstall" href="https://magic-ai-factory.com/argus/#install">Install ARGUS</a>
       <p id="endSub" style="color:var(--muted);font-size:13px;margin:0">Still want one? We won't judge. Much.</p>
     </div>
     <div class="scene-label" id="sceneLabel">Scene 1 / 4</div>
@@ -98,7 +98,7 @@ footer a{color:var(--cyan);text-decoration:none}
   </div>
   <footer>
     <a href="https://magic-ai-factory.com/argus/">ARGUS landing</a> ·
-    <a href="https://magic-ai-factory.com/install">install</a> · unofficial promo · 20 langs
+    <a href="https://magic-ai-factory.com/argus/#install">install</a> · unofficial promo · 20 langs
   </footer>
 </div>
 <script>window.__CARTOON_DATA__=/*__CARTOON_DATA__*/;</script>
@@ -118,7 +118,7 @@ let SCENE_MS=9200;const TITLE_MS=3000,TRANS_MS=700;
 const el={
   lang:document.getElementById("lang"),play:document.getElementById("btnPlay"),skip:document.getElementById("btnSkip"),replay:document.getElementById("btnReplay"),
   titleCard:document.getElementById("titleCard"),titleText:document.getElementById("titleText"),titleSub:document.getElementById("titleSub"),
-  endCard:document.getElementById("endCard"),endTitle:document.getElementById("endTitle"),endSub:document.getElementById("endSub"),endCmd:document.getElementById("endCmd"),
+  endCard:document.getElementById("endCard"),endTitle:document.getElementById("endTitle"),endSub:document.getElementById("endSub"),endInstall:document.getElementById("endInstall"),
   sceneLabel:document.getElementById("sceneLabel"),sceneEmoji:document.getElementById("sceneEmoji"),
   subA:document.getElementById("subA"),subB:document.getElementById("subB"),prog:document.getElementById("prog"),
   theater:document.getElementById("theater"),stage:document.getElementById("stage"),glitch:document.getElementById("glitch")
@@ -139,6 +139,7 @@ function applyUi(){
   el.titleSub.textContent=u.sub||FALLBACK_UI.en.sub;
   el.endTitle.textContent=u.end||FALLBACK_UI.en.end;
   el.endSub.textContent=u.endSub||FALLBACK_UI.en.endSub;
+  el.endInstall.textContent=u.install||"Install ARGUS";
   document.documentElement.lang=lang;
   document.documentElement.dir=RTL[lang]?"rtl":"ltr";
 }

@@ -8,17 +8,13 @@
 
 ARGUS-3 คือเอเจนต์ AI ส่วนตัว — ส่วนประกอบ AICOM เดียวสำหรับสนทนากับมนุษย์โดยตรง ทำงานบนเครื่องคุณด้วย API key ของคุณ WARDEN ตรวจเครื่องมือ MCP ก่อนรัน ส่วนอื่น (Factory, Hub, Oracles) ทำงานอัตโนมัติ คุณคุยกับ ARGUS
 
-```bash
-curl -fsSL https://magic-ai-factory.com/install | bash
-```
-
 ## ติดตั้ง
 
-รันตัวติดตั้งบรรทัดเดียว ตรวจ Node.js 20+ ติดตั้ง `@aimarket/argus` แบบ global สร้าง `~/.argus/agent` เริ่ม `argus setup` ตัวช่วย: crypto wallet (ไม่บังคับ ปิดเป็นค่าเริ่มต้น) โหมดสภาพแวดล้อม LLM provider Telegram token HTTP
+ทำตาม [ติดตั้ง](../../README.md#quickstart) เพื่อติดตั้งในเครื่องผ่าน npm และตรวจสอบลายเซ็น เรียกใช้คำสั่งด้านล่างจาก `~/.argus/agent` ตัวช่วย: crypto wallet (ไม่บังคับ ปิดเป็นค่าเริ่มต้น) โหมดสภาพแวดล้อม LLM provider Telegram token HTTP
 
 ## ใช้งานประจำวัน
 
-`argus doctor` — ตรวจสุขภาพ `argus ask "งาน"` — ครั้งเดียว `argus chat` — REPL โต้ตอบ `argus serve` — HTTP + Telegram + Arena คีย์อยู่ `~/.argus/agent/.env` config ใน `argus.config.json`
+`./node_modules/.bin/argus doctor` — ตรวจสุขภาพ `./node_modules/.bin/argus ask "งาน"` — ครั้งเดียว `./node_modules/.bin/argus chat` — REPL โต้ตอบ `./node_modules/.bin/argus serve` — HTTP + Telegram + Arena คีย์อยู่ `~/.argus/agent/.env` config ใน `argus.config.json`
 
 ## วิธีคุยกับ ARGUS
 
@@ -26,7 +22,7 @@ curl -fsSL https://magic-ai-factory.com/install | bash
 
 ## แก้ปัญหา
 
-รัน `argus doctor` ก่อน ไม่มี LLM? เพิ่ม `DEEPSEEK_API_KEY` หรือเริ่ม Ollama command not found? เพิ่ม `$(npm prefix -g)/bin` ใน PATH MCP ถูกบล็อก? ตรวจ `argus warden scan` เกินงบ? ลดขอบเขตงานหรือเพิ่ม limit
+รัน `./node_modules/.bin/argus doctor` ก่อน ไม่มี LLM? เพิ่ม `DEEPSEEK_API_KEY` หรือเริ่ม Ollama MCP ถูกบล็อก? ตรวจ `./node_modules/.bin/argus warden scan` เกินงบ? ลดขอบเขตงานหรือเพิ่ม limit
 
 ---
 

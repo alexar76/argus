@@ -26,9 +26,7 @@ Tugas jelas dengan garis finish: refactor file, ringkas PDF, debug 502, riset li
 
 Tetap mau?
 
-```bash
-curl -fsSL https://magic-ai-factory.com/install | bash
-```
+[Instal](../../../README.md#quickstart)
 
 🎬 **[Tonton kartun animasi →](./cartoon.html?lang=id)** · ~40s · subtitles in 20 languages
 

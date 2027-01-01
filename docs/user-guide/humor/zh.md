@@ -26,9 +26,7 @@ ARGUS 是跑在你电脑上的个人 AI 智能体——不是神灯，不是律�
 
 还是想要一个？
 
-```bash
-curl -fsSL https://magic-ai-factory.com/install | bash
-```
+[安装](../../../README.md#quickstart)
 
 🎬 **[观看动画短片 →](./cartoon.html?lang=zh)** · ~40s · subtitles in 20 languages
 

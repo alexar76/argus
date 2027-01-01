@@ -26,9 +26,7 @@ Clear tasks with a finish line: refactor a file, summarize a PDF, debug a 502, r
 
 Still want one anyway?
 
-```bash
-curl -fsSL https://magic-ai-factory.com/install | bash
-```
+[Install](../../../README.md#quickstart)
 
 🎬 **[Watch the animated cartoon →](./cartoon.html?lang=en)** · ~40s · subtitles in 20 languages
 

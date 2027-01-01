@@ -26,9 +26,7 @@ Bitiş çizgisi net görevler: dosya refactor, PDF özeti, 502 debug, beş tedar
 
 Yine de istiyor musun?
 
-```bash
-curl -fsSL https://magic-ai-factory.com/install | bash
-```
+[Kurulum](../../../README.md#quickstart)
 
 🎬 **[Animasyonu izle →](./cartoon.html?lang=tr)** · ~40s · subtitles in 20 languages
 

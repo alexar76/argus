@@ -41,6 +41,10 @@ AICOM? Sigue siendo un asistente local de primera clase, asegurado por MCP.
 
 ## Inicio rápido
 
+Instala el paquete publicado en npm con una versión fija y verifica las firmas siguiendo la [guía de instalación](README.md#quickstart).
+
+### Compilación desde el código fuente
+
 ```bash
 cd argus
 npm install

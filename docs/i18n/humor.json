@@ -19,7 +19,7 @@
     ],
     "will_help_title": "When ARGUS actually shows up",
     "will_help_body": "Clear tasks with a finish line: refactor a file, summarize a PDF, debug a 502, research five vendors in a table. Legitimate MCP tools that pass WARDEN. Questions in any language. It finishes the job, reports what it did, and stops — like a contractor who leaves when the work is done instead of inventing new rooms to renovate.",
-    "cta": "Still want one anyway?\n\n```bash\ncurl -fsSL https://magic-ai-factory.com/install | bash\n```",
+    "cta": "Still want one anyway?\n\n[Install](../../../README.md#quickstart)",
     "lang_name": "English"
   },
   "zh": {
@@ -42,7 +42,7 @@
     ],
     "will_help_title": "ARGUS 真正会帮忙的时候",
     "will_help_body": "有明确终点的任务：重构一个文件、总结 PDF、排查 502、用表格研究五家供应商。通过 WARDEN 的合法 MCP 工具。任何语言提问。它做完活、汇报结果、然后停下——像干完活就走的承包商，而不是凭空发明新房间要装修。",
-    "cta": "还是想要一个？\n\n```bash\ncurl -fsSL https://magic-ai-factory.com/install | bash\n```",
+    "cta": "还是想要一个？\n\n[安装](../../../README.md#quickstart)",
     "lang_name": "中文"
   },
   "es": {
@@ -65,7 +65,7 @@
     ],
     "will_help_title": "Cuando ARGUS sí aparece",
     "will_help_body": "Tareas claras con meta: refactorizar un archivo, resumir un PDF, depurar un 502, investigar cinco proveedores en tabla. Herramientas MCP legítimas que pasan WARDEN. Preguntas en cualquier idioma. Termina el trabajo, informa y para — como un contratista que se va cuando acaba, no inventando habitaciones nuevas.",
-    "cta": "¿Lo quieres igual?\n\n```bash\ncurl -fsSL https://magic-ai-factory.com/install | bash\n```",
+    "cta": "¿Lo quieres igual?\n\n[Instalación](../../../README.md#quickstart)",
     "lang_name": "Español"
   },
   "hi": {
@@ -88,7 +88,7 @@
     ],
     "will_help_title": "जब ARGUS सच में मदद करता है",
     "will_help_body": "स्पष्ट लक्ष्य वाले काम: फ़ाइल रिफैक्टर, PDF सारांश, 502 डिबग, पाँच विक्रेताओं की तालिका। WARDEN पास करने वाले वैध MCP टूल। किसी भी भाषा में सवाल। काम पूरा, रिपोर्ट, रुक — जैसे ठेकेदार जो काम खत्म होते ही चला जाता है।",
-    "cta": "फिर भी चाहिए?\n\n```bash\ncurl -fsSL https://magic-ai-factory.com/install | bash\n```",
+    "cta": "फिर भी चाहिए?\n\n[इंस्टॉल](../../../README.md#quickstart)",
     "lang_name": "हिन्दी"
   },
   "ar": {
@@ -111,7 +111,7 @@
     ],
     "will_help_title": "متى يظهر ARGUS فعلًا",
     "will_help_body": "مهام واضحة بنهاية: إعادة هيكلة ملف، تلخيص PDF، تشخيص 502، بحث عن خمسة موردين في جدول. أدوات MCP شرعية تجتاز WARDEN. أسئلة بأي لغة. ينهي العمل، يبلّغ، ويتوقف — كمقاول يغادر عند الانتهاء.",
-    "cta": "ما زلت تريده؟\n\n```bash\ncurl -fsSL https://magic-ai-factory.com/install | bash\n```",
+    "cta": "ما زلت تريده؟\n\n[التثبيت](../../../README.md#quickstart)",
     "lang_name": "العربية"
   },
   "pt": {
@@ -134,7 +134,7 @@
     ],
     "will_help_title": "Quando o ARGUS realmente aparece",
     "will_help_body": "Tarefas claras com fim: refatorar um arquivo, resumir PDF, debugar 502, pesquisar cinco fornecedores em tabela. Ferramentas MCP legítimas que passam no WARDEN. Perguntas em qualquer idioma. Termina, reporta e para — como um empreiteiro que vai embora quando acaba.",
-    "cta": "Quer mesmo assim?\n\n```bash\ncurl -fsSL https://magic-ai-factory.com/install | bash\n```",
+    "cta": "Quer mesmo assim?\n\n[Instalação](../../../README.md#quickstart)",
     "lang_name": "Português"
   },
   "ru": {
@@ -157,7 +157,7 @@
     ],
     "will_help_title": "Когда ARGUS реально помогает",
     "will_help_body": "Чёткие задачи с финишем: рефакторинг файла, summary PDF, отладка 502, таблица из пяти вендоров. Легитимные MCP-инструменты, прошедшие WARDEN. Вопросы на любом языке. Делает работу, отчитывается и останавливается — как подрядчик, который уходит, когда всё готово, а не придумывает новые комнаты для ремонта.",
-    "cta": "Всё равно хотите?\n\n```bash\ncurl -fsSL https://magic-ai-factory.com/install | bash\n```",
+    "cta": "Всё равно хотите?\n\n[Установка](../../../README.md#quickstart)",
     "lang_name": "Русский"
   },
   "ja": {
@@ -180,7 +180,7 @@
     ],
     "will_help_title": "ARGUSが本当に助けるとき",
     "will_help_body": "ゴールが明確なタスク：ファイルのリファクタ、PDF要約、502のデバッグ、5社のベンダー表。WARDENを通過した正当なMCPツール。どの言語でも質問可。仕事を終え、報告し、止まる — 完了したら帰る請負業者のように。",
-    "cta": "それでも欲しい？\n\n```bash\ncurl -fsSL https://magic-ai-factory.com/install | bash\n```",
+    "cta": "それでも欲しい？\n\n[インストール](../../../README.md#quickstart)",
     "lang_name": "日本語"
   },
   "fr": {
@@ -203,7 +203,7 @@
     ],
     "will_help_title": "Quand ARGUS intervient vraiment",
     "will_help_body": "Tâches claires avec une fin : refactoriser un fichier, résumer un PDF, déboguer un 502, comparer cinq fournisseurs en tableau. Outils MCP légitimes validés par WARDEN. Questions dans n'importe quelle langue. Il finit, rapporte et s'arrête — comme un artisan qui part quand c'est fait.",
-    "cta": "Vous le voulez quand même ?\n\n```bash\ncurl -fsSL https://magic-ai-factory.com/install | bash\n```",
+    "cta": "Vous le voulez quand même ?\n\n[Installation](../../../README.md#quickstart)",
     "lang_name": "Français"
   },
   "de": {
@@ -226,7 +226,7 @@
     ],
     "will_help_title": "Wann ARGUS wirklich hilft",
     "will_help_body": "Klare Aufgaben mit Endpunkt: Datei refactoren, PDF zusammenfassen, 502 debuggen, fünf Anbieter in einer Tabelle. Legitime MCP-Tools, die WARDEN passieren. Fragen in jeder Sprache. Erledigt, berichtet, stoppt — wie ein Handwerker, der geht, wenn die Arbeit fertig ist.",
-    "cta": "Trotzdem installieren?\n\n```bash\ncurl -fsSL https://magic-ai-factory.com/install | bash\n```",
+    "cta": "Trotzdem installieren?\n\n[Installation](../../../README.md#quickstart)",
     "lang_name": "Deutsch"
   },
   "ko": {
@@ -249,7 +249,7 @@
     ],
     "will_help_title": "ARGUS가 진짜 도울 때",
     "will_help_body": "끝이 분명한 작업: 파일 리팩터, PDF 요약, 502 디버그, 공급업체 5개 표. WARDEN을 통과한 정당한 MCP 도구. 어떤 언어로든 질문. 일을 끝내고 보고하고 멈춘다 — 일 끝나면 떠나는 계약업자처럼.",
-    "cta": "그래도 원하나?\n\n```bash\ncurl -fsSL https://magic-ai-factory.com/install | bash\n```",
+    "cta": "그래도 원하나?\n\n[설치](../../../README.md#quickstart)",
     "lang_name": "한국어"
   },
   "it": {
@@ -272,7 +272,7 @@
     ],
     "will_help_title": "Quando ARGUS compare davvero",
     "will_help_body": "Compiti chiari con fine: refactor di un file, riassunto PDF, debug 502, cinque fornitori in tabella. Tool MCP legittimi che passano WARDEN. Domande in qualsiasi lingua. Finisce, riporta e si ferma — come un appaltatore che se ne va a lavoro finito.",
-    "cta": "Lo vuoi lo stesso?\n\n```bash\ncurl -fsSL https://magic-ai-factory.com/install | bash\n```",
+    "cta": "Lo vuoi lo stesso?\n\n[Installazione](../../../README.md#quickstart)",
     "lang_name": "Italiano"
   },
   "tr": {
@@ -295,7 +295,7 @@
     ],
     "will_help_title": "ARGUS gerçekten yardım ettiğinde",
     "will_help_body": "Bitiş çizgisi net görevler: dosya refactor, PDF özeti, 502 debug, beş tedarikçi tablosu. WARDEN'dan geçen meşru MCP araçları. Her dilde sorular. İşi bitirir, raporlar, durur — iş bitince giden bir usta gibi.",
-    "cta": "Yine de istiyor musun?\n\n```bash\ncurl -fsSL https://magic-ai-factory.com/install | bash\n```",
+    "cta": "Yine de istiyor musun?\n\n[Kurulum](../../../README.md#quickstart)",
     "lang_name": "Türkçe"
   },
   "id": {
@@ -318,7 +318,7 @@
     ],
     "will_help_title": "Ketika ARGUS benar-benar membantu",
     "will_help_body": "Tugas jelas dengan garis finish: refactor file, ringkas PDF, debug 502, riset lima vendor dalam tabel. Alat MCP sah yang lulus WARDEN. Pertanyaan dalam bahasa apa pun. Selesai, laporkan, berhenti — seperti kontraktor yang pulang saat pekerjaan selesai.",
-    "cta": "Tetap mau?\n\n```bash\ncurl -fsSL https://magic-ai-factory.com/install | bash\n```",
+    "cta": "Tetap mau?\n\n[Instal](../../../README.md#quickstart)",
     "lang_name": "Bahasa Indonesia"
   },
   "vi": {
@@ -341,7 +341,7 @@
     ],
     "will_help_title": "Khi ARGUS thực sự giúp",
     "will_help_body": "Nhiệm vụ rõ với đích đến: refactor file, tóm tắt PDF, debug 502, nghiên cứu năm nhà cung cấp trong bảng. Công cụ MCP hợp lệ qua WARDEN. Hỏi bằng mọi ngôn ngữ. Làm xong, báo cáo, dừng — như thợ hợp đồng rời đi khi xong việc.",
-    "cta": "Vẫn muốn cài?\n\n```bash\ncurl -fsSL https://magic-ai-factory.com/install | bash\n```",
+    "cta": "Vẫn muốn cài?\n\n[Cài đặt](../../../README.md#quickstart)",
     "lang_name": "Tiếng Việt"
   },
   "th": {
@@ -364,7 +364,7 @@
     ],
     "will_help_title": "เมื่อ ARGUS ช่วยจริงๆ",
     "will_help_body": "งานชัดมีเส้นชัย: refactor ไฟล์ สรุป PDF debug 502 วิจัยผู้ขายห้ารายในตาราง เครื่องมือ MCP ที่ถูกต้องผ่าน WARDEN ถามได้ทุกภาษา ทำเสร็จ รายงาน หยุด — เหมือนช่างที่กลับเมื่องานเสร็จ",
-    "cta": "ยังอยากได้อยู่ไหม?\n\n```bash\ncurl -fsSL https://magic-ai-factory.com/install | bash\n```",
+    "cta": "ยังอยากได้อยู่ไหม?\n\n[ติดตั้ง](../../../README.md#quickstart)",
     "lang_name": "ไทย"
   },
   "nl": {
@@ -387,7 +387,7 @@
     ],
     "will_help_title": "Wanneer ARGUS echt helpt",
     "will_help_body": "Duidelijke taken met eindpunt: bestand refactoren, PDF samenvatten, 502 debuggen, vijf leveranciers in een tabel. Legitieme MCP-tools die WARDEN passeren. Vragen in elke taal. Klaar, rapporteert, stopt — als een aannemer die vertrekt als het werk klaar is.",
-    "cta": "Toch installeren?\n\n```bash\ncurl -fsSL https://magic-ai-factory.com/install | bash\n```",
+    "cta": "Toch installeren?\n\n[Installatie](../../../README.md#quickstart)",
     "lang_name": "Nederlands"
   },
   "fa": {
@@ -410,7 +410,7 @@
     ],
     "will_help_title": "وقتی ARGUS واقعاً کمک می‌کند",
     "will_help_body": "کارهای روشن با خط پایان: refactor فایل، خلاصه PDF، debug 502، پنج فروشنده در جدول. ابزارهای MCP مشروع که WARDEN را رد می‌کنند. سؤال به هر زبانی. تمام می‌کند، گزارش می‌دهد، می‌ایستد — مثل پیمانکاری که وقتی کار تمام شد می‌رود.",
-    "cta": "باز هم می‌خواهید؟\n\n```bash\ncurl -fsSL https://magic-ai-factory.com/install | bash\n```",
+    "cta": "باز هم می‌خواهید؟\n\n[نصب](../../../README.md#quickstart)",
     "lang_name": "فارسی"
   },
   "sk": {
@@ -433,7 +433,7 @@
     ],
     "will_help_title": "Keď ARGUS naozaj pomáha",
     "will_help_body": "Jasné úlohy s cieľom: refaktor súboru, zhrnutie PDF, debug 502, tabuľka piatich dodávateľov. Legitímne MCP nástroje cez WARDEN. Otázky v akomkoľvek jazyku. Dokončí, nahlási, zastaví — ako dodávateľ, čo odíde po práci.",
-    "cta": "Aj tak chcete?\n\n```bash\ncurl -fsSL https://magic-ai-factory.com/install | bash\n```",
+    "cta": "Aj tak chcete?\n\n[Inštalácia](../../../README.md#quickstart)",
     "lang_name": "Slovenčina"
   },
   "hr": {
@@ -456,7 +456,7 @@
     ],
     "will_help_title": "Kad ARGUS stvarno pomaže",
     "will_help_body": "Jasni zadaci s ciljem: refaktor datoteke, sažetak PDF-a, debug 502, tablica pet dobavljača. Legitimni MCP alati koji prođu WARDEN. Pitanja na bilo kojem jeziku. Završi, izvijesti, stane — kao izvođač koji ode kad je posao gotov.",
-    "cta": "Ipak želite?\n\n```bash\ncurl -fsSL https://magic-ai-factory.com/install | bash\n```",
+    "cta": "Ipak želite?\n\n[Instalacija](../../../README.md#quickstart)",
     "lang_name": "Hrvatski"
   },
   "bn": {
@@ -479,7 +479,7 @@
     ],
     "will_help_title": "ARGUS যখন সত্যিই হাজির হয়",
     "will_help_body": "স্পষ্ট শেষ-রেখাওয়ালা কাজ: একটা ফাইল রিফ্যাক্টর, PDF সারাংশ, 502 ডিবাগ, টেবিলে পাঁচ ভেন্ডরের গবেষণা। WARDEN পাস করা বৈধ MCP টুল। যেকোনো ভাষায় প্রশ্ন। কাজ শেষ করে, কী করল রিপোর্ট করে, আর থামে — সেই ঠিকাদারের মতো যে কাজ শেষে চলে যায়, নতুন ঘর সংস্কারের অজুহাত বানায় না।",
-    "cta": "তবুও একটা চান?\n\n```bash\ncurl -fsSL https://magic-ai-factory.com/install | bash\n```",
+    "cta": "তবুও একটা চান?\n\n[ইনস্টল](../../../README.md#quickstart)",
     "lang_name": "বাংলা"
   },
   "fil": {
@@ -502,7 +502,7 @@
     ],
     "will_help_title": "Kailan talaga sumusulpot ang ARGUS",
     "will_help_body": "Malinaw na gawain na may katapusan: mag-refactor ng file, mag-summarize ng PDF, mag-debug ng 502, mag-research ng limang vendor sa isang table. Lehitimong MCP tools na pumasa sa WARDEN. Tanong sa kahit anong wika. Tinatapos ang trabaho, nire-report ang ginawa, tapos huminto — parang kontraktor na umaalis pag tapos na, hindi gumagawa ng bagong kwartong ire-renovate.",
-    "cta": "Gusto mo pa rin ba?\n\n```bash\ncurl -fsSL https://magic-ai-factory.com/install | bash\n```",
+    "cta": "Gusto mo pa rin ba?\n\n[Install](../../../README.md#quickstart)",
     "lang_name": "Filipino"
   },
   "he": {
@@ -525,7 +525,7 @@
     ],
     "will_help_title": "מתי ARGUS באמת מופיע",
     "will_help_body": "משימות ברורות עם קו סיום: לרפקטר קובץ, לסכם PDF, לדבג 502, לחקור חמישה ספקים בטבלה. כלי MCP לגיטימיים שעוברים את WARDEN. שאלות בכל שפה. מסיים את העבודה, מדווח מה עשה, ועוצר — כמו קבלן שהולך הביתה כשהעבודה גמורה, במקום להמציא חדרים חדשים לשפץ.",
-    "cta": "עדיין רוצה אחד?\n\n```bash\ncurl -fsSL https://magic-ai-factory.com/install | bash\n```",
+    "cta": "עדיין רוצה אחד?\n\n[התקנה](../../../README.md#quickstart)",
     "lang_name": "עברית"
   },
   "ms": {
@@ -548,7 +548,7 @@
     ],
     "will_help_title": "Bila ARGUS benar-benar muncul",
     "will_help_body": "Tugas jelas dengan garisan penamat: refactor satu fail, ringkaskan PDF, debug 502, kaji lima vendor dalam jadual. Alat MCP sah yang lulus WARDEN. Soalan dalam apa-apa bahasa. Ia siapkan kerja, lapor apa yang dibuat, dan berhenti — macam kontraktor yang balik bila kerja habis, bukan mencipta bilik baharu untuk diubah suai.",
-    "cta": "Masih nak juga?\n\n```bash\ncurl -fsSL https://magic-ai-factory.com/install | bash\n```",
+    "cta": "Masih nak juga?\n\n[Pasang](../../../README.md#quickstart)",
     "lang_name": "Bahasa Melayu"
   },
   "sr": {
@@ -571,7 +571,7 @@
     ],
     "will_help_title": "Kada se ARGUS zaista pojavi",
     "will_help_body": "Jasni zadaci sa ciljnom linijom: refaktor fajla, sažetak PDF-a, debag 502, istraživanje pet dobavljača u tabeli. Legitimni MCP alati koji prođu WARDEN. Pitanja na bilo kom jeziku. Završi posao, izvesti šta je uradio i stane — kao izvođač koji ode kad je posao gotov, umesto da izmišlja nove sobe za renoviranje.",
-    "cta": "Ipak ga hoćeš?\n\n```bash\ncurl -fsSL https://magic-ai-factory.com/install | bash\n```",
+    "cta": "Ipak ga hoćeš?\n\n[Instalacija](../../../README.md#quickstart)",
     "lang_name": "Srpski"
   }
 }

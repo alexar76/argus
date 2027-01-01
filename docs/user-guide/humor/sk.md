@@ -26,9 +26,7 @@ Jasné úlohy s cieľom: refaktor súboru, zhrnutie PDF, debug 502, tabuľka pia
 
 Aj tak chcete?
 
-```bash
-curl -fsSL https://magic-ai-factory.com/install | bash
-```
+[Inštalácia](../../../README.md#quickstart)
 
 🎬 **[Pozrieť animovaný cartoon →](./cartoon.html?lang=sk)** · ~40s · subtitles in 20 languages
 

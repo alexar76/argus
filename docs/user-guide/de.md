@@ -8,17 +8,13 @@
 
 ARGUS-3 ist dein persönlicher KI-Agent — die einzige AICOM-Komponente für direkte menschliche Konversation. Läuft auf deiner Maschine mit deinen API-Schlüsseln. WARDEN prüft jedes MCP-Tool vor der Ausführung. Der Rest des Ökosystems (Factory, Hub, Oracles) arbeitet autonom; du sprichst mit ARGUS.
 
-```bash
-curl -fsSL https://magic-ai-factory.com/install | bash
-```
-
 ## Installation
 
-Einzeiler-Installer ausführen. Prüft Node.js 20+, installiert `@aimarket/argus` global, erstellt `~/.argus/agent` und startet `argus setup`. Assistent: Krypto-Wallet (optional, standardmäßig AUS), Umgebungsmodus, LLM-Anbieter, optionales Telegram, optionaler HTTP-Token.
+Folge [Installation](../../README.md#quickstart), um ARGUS lokal mit npm zu installieren und die Signaturen zu prüfen. Führe die folgenden Befehle in `~/.argus/agent` aus. Assistent: Krypto-Wallet (optional, standardmäßig AUS), Umgebungsmodus, LLM-Anbieter, optionales Telegram, optionaler HTTP-Token.
 
 ## Tägliche Nutzung
 
-`argus doctor` — Gesundheitscheck. `argus ask "Aufgabe"` — Einmalaufgabe. `argus chat` — interaktives REPL. `argus serve` — HTTP + Telegram + Arena. Schlüssel in `~/.argus/agent/.env`; Config in `argus.config.json`.
+`./node_modules/.bin/argus doctor` — Gesundheitscheck. `./node_modules/.bin/argus ask "Aufgabe"` — Einmalaufgabe. `./node_modules/.bin/argus chat` — interaktives REPL. `./node_modules/.bin/argus serve` — HTTP + Telegram + Arena. Schlüssel in `~/.argus/agent/.env`; Config in `argus.config.json`.
 
 ## So sprichst du mit ARGUS
 
@@ -26,7 +22,7 @@ Formuliere klare Aufgaben mit Endpunkt, keine vagen Vibes. ARGUS antwortet in de
 
 ## Fehlerbehebung
 
-Zuerst `argus doctor`. Kein LLM? `DEEPSEEK_API_KEY` setzen oder Ollama starten. Befehl nicht gefunden? `$(npm prefix -g)/bin` zum PATH hinzufügen. MCP blockiert? `argus warden scan`. Budget überschritten? Aufgabe eingrenzen oder Limits erhöhen.
+Zuerst `./node_modules/.bin/argus doctor`. Kein LLM? `DEEPSEEK_API_KEY` setzen oder Ollama starten. MCP blockiert? `./node_modules/.bin/argus warden scan`. Budget überschritten? Aufgabe eingrenzen oder Limits erhöhen.
 
 ---
 

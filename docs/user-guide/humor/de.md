@@ -26,9 +26,7 @@ Klare Aufgaben mit Endpunkt: Datei refactoren, PDF zusammenfassen, 502 debuggen,
 
 Trotzdem installieren?
 
-```bash
-curl -fsSL https://magic-ai-factory.com/install | bash
-```
+[Installation](../../../README.md#quickstart)
 
 🎬 **[Animierten Cartoon ansehen →](./cartoon.html?lang=de)** · ~40s · subtitles in 20 languages
 

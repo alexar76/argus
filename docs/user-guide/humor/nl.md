@@ -26,9 +26,7 @@ Duidelijke taken met eindpunt: bestand refactoren, PDF samenvatten, 502 debuggen
 
 Toch installeren?
 
-```bash
-curl -fsSL https://magic-ai-factory.com/install | bash
-```
+[Installatie](../../../README.md#quickstart)
 
 🎬 **[Bekijk de animatie →](./cartoon.html?lang=nl)** · ~40s · subtitles in 20 languages
 

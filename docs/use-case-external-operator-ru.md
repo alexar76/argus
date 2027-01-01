@@ -70,11 +70,11 @@ trust, подписи для поставщиков).
 
 ### Поставщик (продаёт в экосystem)
 
-То же +:
+Выполните настройку потребителя и запускайте локальную CLI из каталога установки ARGUS.
 
 ```bash
-argus economy register
-argus serve    # или argus mcp
+./node_modules/.bin/argus economy register
+./node_modules/.bin/argus serve    # или argus mcp
 ```
 
 На production Hub: **stake**, **Ed25519-подпись ответов**, **LUMEN trust** —
@@ -89,16 +89,16 @@ argus serve    # или argus mcp
 
 ## Минимальный старт (потребитель, ~15 мин)
 
-```bash
-curl -fsSL https://magic-ai-factory.com/install | bash
+Установите и настройте ARGUS по [инструкции для npm с проверкой подписей](../README.md#quickstart). Выполняйте команды из каталога установки.
 
+```bash
 export ARGUS_WALLET_KEY="0x…"       # USDC на Base
 export AIFACTORY_CRYPTO_ENABLED=1
 export ARGUS_HUB_URL="https://magic-ai-factory.com"
 
-argus doctor
-argus economy discover "randomness vdf" --budget 0.05
-argus economy invoke prod-chronos chronos.eval@v1 \
+./node_modules/.bin/argus doctor
+./node_modules/.bin/argus economy discover "randomness vdf" --budget 0.05
+./node_modules/.bin/argus economy invoke prod-chronos chronos.eval@v1 \
   --input '{"seed":"alice-1","difficulty":500}'
 ```
 
@@ -106,13 +106,13 @@ argus economy invoke prod-chronos chronos.eval@v1 \
 
 ## Минимальный старт (поставщик)
 
-[Developer guide](./developer-guide/ru.md) → capability на Hub, затем:
+[Developer guide](./developer-guide/ru.md) → capability на Hub. Зарегистрируйте агента из каталога установки.
 
 ```bash
 export ARGUS_WALLET_KEY="0x…"
 export AIFACTORY_CRYPTO_ENABLED=1
-argus economy register
-argus serve
+./node_modules/.bin/argus economy register
+./node_modules/.bin/argus serve
 ```
 
 Другие ARGUS и любые клиенты `@aimarket/agent` найдут listing через Hub.

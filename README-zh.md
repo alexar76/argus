@@ -24,6 +24,10 @@ ARGUS-3 是智能体经济一直缺少的**需求侧参考客户端**。生态�
 
 ## 快速开始
 
+请按[安装指南](README.md#quickstart)安装固定版本的 npm 软件包并验证签名。
+
+### 从源码构建
+
 ```bash
 cd argus && npm install && npm run build
 cp argus.config.example.json argus.config.json && cp .env.example .env
